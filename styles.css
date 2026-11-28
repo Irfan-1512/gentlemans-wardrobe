@@ -181,3 +181,24 @@ footer{padding:3rem 2.5rem;border-top:1px solid var(--border);text-align:center;
 .hint-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1rem 0}
 .hint-grid img{border-radius:8px;border:1px solid var(--line)}
 @media(min-width:900px){.stylist-hint{margin-top:1.5rem}}
+/* suit pop-up on laptops: show the whole board, scroll only the details */
+@media(min-width:900px){
+  .modal-box{max-width:980px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden;max-height:90vh}
+  .modal-box img{height:auto;aspect-ratio:1;object-fit:contain;align-self:start;width:100%}
+  .modal-body{overflow-y:auto;max-height:90vh}
+  .detail{padding:.45rem 0;font-size:.85rem}
+}
+/* outfit board (stylist result) */
+.outfit-result{margin-top:1.5rem;background:var(--surface);border:1px solid var(--burgundy);border-radius:var(--radius);padding:1.2rem;max-width:640px}
+.outfit-result p{margin-top:.5rem}
+.board-wrap{display:grid;gap:1rem;margin-top:1rem}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.tile{margin:0}
+.tile img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.tile figcaption{font-size:.72rem;line-height:1.3;color:var(--tan);margin-top:.3rem}
+.tile figcaption b{color:var(--cream);font-weight:500;display:block}
+.suit-photo{width:100%;border-radius:8px;border:1px solid var(--line);aspect-ratio:1;object-fit:cover}
+@media(min-width:900px){
+  .stylist-layout .outfit-result{max-width:none}
+  .board-wrap.has-suit{grid-template-columns:220px 1fr;align-items:start}
+}

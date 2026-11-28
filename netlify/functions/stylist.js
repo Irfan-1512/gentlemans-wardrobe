@@ -1,12 +1,35 @@
 // netlify/functions/stylist.js
 const OUTFITS = require('../../data/outfits.json');
+const ITEMS = require('../../data/items.json');
 
 const MODEL = 'openai/gpt-oss-20b'; // change here if Groq retires it
 const OCCASIONS = ['interview', 'office', 'wedding', 'date', 'party'];
 const COLORS = ['any', 'black', 'charcoal', 'gray', 'navy', 'blue', 'olive', 'green', 'burgundy', 'brown', 'cream', 'tan'];
-const SYSTEM = 'You are a menswear stylist. Pick exactly one suit from the list you are given. Never invent a suit. '
-  + 'Reply with JSON only: {"outfitId":"<an id from the list>","reason":"<two sentences at most>"}. '
-  + 'Match the occasion first, then the colour preference, then overall fit. The budget is already applied to the list. '
+
+const isPocket = (i) => i.id.startsWith('pocket-');
+const RULES = {
+  shirt: (i) => i.category === 'shirt',
+  tie: (i) => i.category === 'tie',
+  pocket: isPocket,
+  shoes: (i) => i.category === 'shoes',
+  belt: (i) => i.category === 'belt',
+  watch: (i) => i.category === 'watch',
+  pants: (i) => i.category === 'pants',
+  sweater: (i) => i.category === 'sweater',
+  blazer: (i) => i.category === 'blazer',
+  outerwear: (i) => i.category === 'outerwear',
+  accessory: (i) => i.category === 'accessory' && !isPocket(i),
+};
+const MODE_KEYS = {
+  suit: ['shirt', 'tie', 'pocket', 'shoes', 'belt', 'watch'],
+  separates: ['shirt', 'sweater', 'blazer', 'pants', 'shoes', 'belt', 'watch', 'outerwear', 'accessory'],
+};
+const SYSTEM = 'You are a menswear stylist. Build one outfit using ONLY the ids you are given. Never invent an id. '
+  + 'Reply with JSON only: {"mode":"suit" or "separates","suitId":"<suit id, only for mode suit>","reason":"<two sentences at most>","pieces":{"shirt":"<id>","tie":"<id>","pocket":"<id>","shoes":"<id>","belt":"<id>","watch":"<id>"}}. '
+  + 'For mode suit use the keys shirt, tie, pocket, shoes, belt, watch. '
+  + 'For mode separates (no suit) use the keys shirt, sweater, blazer, pants, shoes, belt, watch, outerwear, accessory, and leave out any you do not need. '
+  + 'Interviews, offices and weddings need mode suit. Dates and parties can be either. '
+  + 'Match the occasion first, then the colour preference. Keep colours harmonious: shoes and belt in the same colour family, tie and pocket square that complement the suit. '
   + 'Be practical and confident, no hype. If your pick differs from what was asked (for example the colour), say how.';
 
 const reply = (status, body) => ({
@@ -26,6 +49,25 @@ function closest(list, occasion, color) {
   return best;
 }
 
+// keep only pieces whose id exists and belongs to the right slot
+function validPieces(mode, raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  MODE_KEYS[mode].forEach((k) => {
+    const item = ITEMS.find((i) => i.id === raw[k]);
+    if (item && RULES[k](item)) out[k] = item.id;
+  });
+  return out;
+}
+
+function catalogFor() {
+  const slim = (i) => ({ id: i.id, name: i.name, colours: i.colors, formality: i.formality });
+  const keys = ['shirt', 'tie', 'pocket', 'shoes', 'belt', 'watch', 'pants', 'sweater', 'blazer', 'outerwear', 'accessory'];
+  const out = {};
+  keys.forEach((k) => { out[k] = ITEMS.filter(RULES[k]).map(slim); });
+  return out;
+}
+
 async function askGroq(key, candidates, occasion, budget, color) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 8000);
@@ -37,13 +79,14 @@ async function askGroq(key, candidates, occasion, budget, color) {
       body: JSON.stringify({
         model: MODEL,
         temperature: 0.4,
-        max_completion_tokens: 800,
+        max_completion_tokens: 1500,
         reasoning_effort: 'low',
         messages: [
           { role: 'system', content: SYSTEM },
           { role: 'user', content: JSON.stringify({
             occasion, budgetInr: budget, colourPreference: color,
-            suits: candidates.map((o) => ({ id: o.id, name: o.name, about: o.desc, occasions: o.occasions, colours: o.colors, priceBand: o.priceBand })),
+            suits: candidates.map((o) => ({ id: o.id, name: o.name, colours: o.colors, occasions: o.occasions })),
+            items: catalogFor(),
           }) },
         ],
       }),
@@ -84,13 +127,18 @@ exports.handler = async (event) => {
 
   try {
     const pick = JSON.parse((String(text).match(/\{[\s\S]*\}/) || [''])[0]);
-    const chosen = candidates.find((o) => o.id === pick.outfitId);
-    if (chosen && typeof pick.reason === 'string' && pick.reason.trim()) {
-      return reply(200, { outfitId: chosen.id, reason: pick.reason.trim().slice(0, 300), fallback: false });
+    const reason = typeof pick.reason === 'string' ? pick.reason.trim().slice(0, 300) : '';
+    const mode = pick.mode === 'separates' ? 'separates' : 'suit';
+    const pieces = validPieces(mode, pick.pieces);
+    if (reason && mode === 'suit') {
+      const suit = candidates.find((o) => o.id === pick.suitId);
+      if (suit) return reply(200, { mode, outfitId: suit.id, reason, pieces, fallback: false });
+    }
+    if (reason && mode === 'separates' && Object.keys(pieces).length >= 3) {
+      return reply(200, { mode, outfitId: null, reason, pieces, fallback: false });
     }
   } catch (e) { /* unusable model output: fall through to the fallback */ }
 
   const fb = closest(candidates, occasion, color);
-  return reply(200, { outfitId: fb.id, reason: 'Closest match from our guides for your occasion and budget.', fallback: true });
+  return reply(200, { mode: 'suit', outfitId: fb.id, reason: 'Closest match from our guides for your occasion and budget.', pieces: {}, fallback: true });
 };
-
