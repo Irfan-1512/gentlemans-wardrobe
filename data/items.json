@@ -1,0 +1,644 @@
+﻿[
+    {
+        "id":  "shirt-white",
+        "category":  "shirt",
+        "name":  "White dress shirt",
+        "colors":  [
+                       "white"
+                   ],
+        "formality":  "formal",
+        "image":  "images/shirt-white.webp"
+    },
+    {
+        "id":  "shirt-light-blue",
+        "category":  "shirt",
+        "name":  "Light blue dress shirt",
+        "colors":  [
+                       "blue"
+                   ],
+        "formality":  "formal",
+        "image":  "images/shirt-light-blue.webp"
+    },
+    {
+        "id":  "shirt-black",
+        "category":  "shirt",
+        "name":  "Black dress shirt",
+        "colors":  [
+                       "black"
+                   ],
+        "formality":  "smart",
+        "image":  "images/shirt-black.webp"
+    },
+    {
+        "id":  "shirt-pink",
+        "category":  "shirt",
+        "name":  "Pale pink dress shirt",
+        "colors":  [
+                       "pink"
+                   ],
+        "formality":  "smart",
+        "image":  "images/shirt-pink.webp"
+    },
+    {
+        "id":  "shirt-cream",
+        "category":  "shirt",
+        "name":  "Cream dress shirt",
+        "colors":  [
+                       "cream"
+                   ],
+        "formality":  "smart",
+        "image":  "images/shirt-cream.webp"
+    },
+    {
+        "id":  "shirt-charcoal",
+        "category":  "shirt",
+        "name":  "Charcoal dress shirt",
+        "colors":  [
+                       "charcoal"
+                   ],
+        "formality":  "smart",
+        "image":  "images/shirt-charcoal.webp"
+    },
+    {
+        "id":  "tie-burgundy",
+        "category":  "tie",
+        "name":  "Burgundy silk tie",
+        "colors":  [
+                       "burgundy"
+                   ],
+        "formality":  "formal",
+        "image":  "images/tie-burgundy.webp"
+    },
+    {
+        "id":  "tie-navy",
+        "category":  "tie",
+        "name":  "Navy silk tie",
+        "colors":  [
+                       "navy"
+                   ],
+        "formality":  "formal",
+        "image":  "images/tie-navy.webp"
+    },
+    {
+        "id":  "tie-black",
+        "category":  "tie",
+        "name":  "Black silk tie",
+        "colors":  [
+                       "black"
+                   ],
+        "formality":  "formal",
+        "image":  "images/tie-black.webp"
+    },
+    {
+        "id":  "tie-silver",
+        "category":  "tie",
+        "name":  "Silver grey silk tie",
+        "colors":  [
+                       "gray"
+                   ],
+        "formality":  "formal",
+        "image":  "images/tie-silver.webp"
+    },
+    {
+        "id":  "tie-green",
+        "category":  "tie",
+        "name":  "Forest green silk tie",
+        "colors":  [
+                       "green"
+                   ],
+        "formality":  "formal",
+        "image":  "images/tie-green.webp"
+    },
+    {
+        "id":  "tie-brown",
+        "category":  "tie",
+        "name":  "Dark brown silk tie",
+        "colors":  [
+                       "brown"
+                   ],
+        "formality":  "smart",
+        "image":  "images/tie-brown.webp"
+    },
+    {
+        "id":  "tie-champagne",
+        "category":  "tie",
+        "name":  "Champagne gold silk tie",
+        "colors":  [
+                       "tan"
+                   ],
+        "formality":  "formal",
+        "image":  "images/tie-champagne.webp"
+    },
+    {
+        "id":  "tie-navy-dot",
+        "category":  "tie",
+        "name":  "Midnight blue micro-dot tie",
+        "colors":  [
+                       "navy"
+                   ],
+        "formality":  "formal",
+        "image":  "images/tie-navy-dot.webp"
+    },
+    {
+        "id":  "shoes-black-oxford",
+        "category":  "shoes",
+        "name":  "Black cap-toe oxfords",
+        "colors":  [
+                       "black"
+                   ],
+        "formality":  "formal",
+        "image":  "images/shoes-black-oxford.webp"
+    },
+    {
+        "id":  "shoes-brown-oxford",
+        "category":  "shoes",
+        "name":  "Dark brown oxfords",
+        "colors":  [
+                       "brown"
+                   ],
+        "formality":  "formal",
+        "image":  "images/shoes-brown-oxford.webp"
+    },
+    {
+        "id":  "shoes-tan-derby",
+        "category":  "shoes",
+        "name":  "Tan brown derbies",
+        "colors":  [
+                       "tan"
+                   ],
+        "formality":  "smart",
+        "image":  "images/shoes-tan-derby.webp"
+    },
+    {
+        "id":  "shoes-burgundy-loafer",
+        "category":  "shoes",
+        "name":  "Oxblood burgundy loafers",
+        "colors":  [
+                       "burgundy"
+                   ],
+        "formality":  "smart",
+        "image":  "images/shoes-burgundy-loafer.webp"
+    },
+    {
+        "id":  "shoes-suede-loafer",
+        "category":  "shoes",
+        "name":  "Brown suede loafers",
+        "colors":  [
+                       "brown"
+                   ],
+        "formality":  "casual",
+        "image":  "images/shoes-suede-loafer.webp"
+    },
+    {
+        "id":  "shoes-black-derby",
+        "category":  "shoes",
+        "name":  "Black derbies",
+        "colors":  [
+                       "black"
+                   ],
+        "formality":  "formal",
+        "image":  "images/shoes-black-derby.webp"
+    },
+    {
+        "id":  "belt-black",
+        "category":  "belt",
+        "name":  "Black leather belt",
+        "colors":  [
+                       "black"
+                   ],
+        "formality":  "formal",
+        "image":  "images/belt-black.webp"
+    },
+    {
+        "id":  "belt-brown",
+        "category":  "belt",
+        "name":  "Dark brown leather belt",
+        "colors":  [
+                       "brown"
+                   ],
+        "formality":  "formal",
+        "image":  "images/belt-brown.webp"
+    },
+    {
+        "id":  "belt-tan",
+        "category":  "belt",
+        "name":  "Tan leather belt",
+        "colors":  [
+                       "tan"
+                   ],
+        "formality":  "smart",
+        "image":  "images/belt-tan.webp"
+    },
+    {
+        "id":  "belt-burgundy",
+        "category":  "belt",
+        "name":  "Burgundy leather belt",
+        "colors":  [
+                       "burgundy"
+                   ],
+        "formality":  "formal",
+        "image":  "images/belt-burgundy.webp"
+    },
+    {
+        "id":  "belt-navy",
+        "category":  "belt",
+        "name":  "Navy leather belt",
+        "colors":  [
+                       "navy"
+                   ],
+        "formality":  "smart",
+        "image":  "images/belt-navy.webp"
+    },
+    {
+        "id":  "belt-olive",
+        "category":  "belt",
+        "name":  "Olive green leather belt",
+        "colors":  [
+                       "green"
+                   ],
+        "formality":  "casual",
+        "image":  "images/belt-olive.webp"
+    },
+    {
+        "id":  "watch-steel-black",
+        "category":  "watch",
+        "name":  "Steel watch, black dial",
+        "colors":  [
+                       "gray",
+                       "black"
+                   ],
+        "formality":  "formal",
+        "image":  "images/watch-steel-black.webp"
+    },
+    {
+        "id":  "watch-steel-blue",
+        "category":  "watch",
+        "name":  "Steel watch, blue dial",
+        "colors":  [
+                       "gray",
+                       "blue"
+                   ],
+        "formality":  "smart",
+        "image":  "images/watch-steel-blue.webp"
+    },
+    {
+        "id":  "watch-gold-brown",
+        "category":  "watch",
+        "name":  "Gold watch, brown leather strap",
+        "colors":  [
+                       "tan",
+                       "brown"
+                   ],
+        "formality":  "formal",
+        "image":  "images/watch-gold-brown.webp"
+    },
+    {
+        "id":  "watch-black",
+        "category":  "watch",
+        "name":  "All-black watch",
+        "colors":  [
+                       "black"
+                   ],
+        "formality":  "casual",
+        "image":  "images/watch-black.webp"
+    },
+    {
+        "id":  "watch-rose-tan",
+        "category":  "watch",
+        "name":  "Rose gold watch, tan strap",
+        "colors":  [
+                       "tan",
+                       "brown"
+                   ],
+        "formality":  "smart",
+        "image":  "images/watch-rose-tan.webp"
+    },
+    {
+        "id":  "watch-silver-white",
+        "category":  "watch",
+        "name":  "Silver watch, white dial, black strap",
+        "colors":  [
+                       "gray",
+                       "black"
+                   ],
+        "formality":  "formal",
+        "image":  "images/watch-silver-white.webp"
+    },
+    {
+        "id":  "pants-charcoal",
+        "category":  "pants",
+        "name":  "Charcoal wool trousers",
+        "colors":  [
+                       "charcoal"
+                   ],
+        "formality":  "formal",
+        "image":  "images/pants-charcoal.webp"
+    },
+    {
+        "id":  "pants-navy",
+        "category":  "pants",
+        "name":  "Navy wool trousers",
+        "colors":  [
+                       "navy"
+                   ],
+        "formality":  "formal",
+        "image":  "images/pants-navy.webp"
+    },
+    {
+        "id":  "pants-beige",
+        "category":  "pants",
+        "name":  "Beige chinos",
+        "colors":  [
+                       "cream",
+                       "tan"
+                   ],
+        "formality":  "casual",
+        "image":  "images/pants-beige.webp"
+    },
+    {
+        "id":  "pants-olive",
+        "category":  "pants",
+        "name":  "Olive chinos",
+        "colors":  [
+                       "green",
+                       "olive"
+                   ],
+        "formality":  "casual",
+        "image":  "images/pants-olive.webp"
+    },
+    {
+        "id":  "pants-jeans",
+        "category":  "pants",
+        "name":  "Dark indigo jeans",
+        "colors":  [
+                       "navy",
+                       "blue"
+                   ],
+        "formality":  "casual",
+        "image":  "images/pants-jeans.webp"
+    },
+    {
+        "id":  "pants-black",
+        "category":  "pants",
+        "name":  "Black trousers",
+        "colors":  [
+                       "black"
+                   ],
+        "formality":  "formal",
+        "image":  "images/pants-black.webp"
+    },
+    {
+        "id":  "sweater-navy",
+        "category":  "sweater",
+        "name":  "Navy crew-neck sweater",
+        "colors":  [
+                       "navy"
+                   ],
+        "formality":  "smart",
+        "image":  "images/sweater-navy.webp"
+    },
+    {
+        "id":  "sweater-charcoal",
+        "category":  "sweater",
+        "name":  "Charcoal ribbed turtleneck",
+        "colors":  [
+                       "charcoal"
+                   ],
+        "formality":  "smart",
+        "image":  "images/sweater-charcoal.webp"
+    },
+    {
+        "id":  "sweater-cream",
+        "category":  "sweater",
+        "name":  "Cream cable-knit sweater",
+        "colors":  [
+                       "cream"
+                   ],
+        "formality":  "casual",
+        "image":  "images/sweater-cream.webp"
+    },
+    {
+        "id":  "sweater-burgundy",
+        "category":  "sweater",
+        "name":  "Burgundy cardigan",
+        "colors":  [
+                       "burgundy"
+                   ],
+        "formality":  "smart",
+        "image":  "images/sweater-burgundy.webp"
+    },
+    {
+        "id":  "sweater-grey",
+        "category":  "sweater",
+        "name":  "Grey quarter-zip sweater",
+        "colors":  [
+                       "gray"
+                   ],
+        "formality":  "casual",
+        "image":  "images/sweater-grey.webp"
+    },
+    {
+        "id":  "sweater-olive",
+        "category":  "sweater",
+        "name":  "Olive waffle-knit sweater",
+        "colors":  [
+                       "green",
+                       "olive"
+                   ],
+        "formality":  "casual",
+        "image":  "images/sweater-olive.webp"
+    },
+    {
+        "id":  "blazer-navy",
+        "category":  "blazer",
+        "name":  "Navy blazer",
+        "colors":  [
+                       "navy"
+                   ],
+        "formality":  "smart",
+        "image":  "images/blazer-navy.webp"
+    },
+    {
+        "id":  "blazer-charcoal",
+        "category":  "blazer",
+        "name":  "Charcoal blazer",
+        "colors":  [
+                       "charcoal"
+                   ],
+        "formality":  "smart",
+        "image":  "images/blazer-charcoal.webp"
+    },
+    {
+        "id":  "blazer-camel",
+        "category":  "blazer",
+        "name":  "Camel blazer",
+        "colors":  [
+                       "tan"
+                   ],
+        "formality":  "smart",
+        "image":  "images/blazer-camel.webp"
+    },
+    {
+        "id":  "blazer-tweed",
+        "category":  "blazer",
+        "name":  "Brown tweed blazer",
+        "colors":  [
+                       "brown"
+                   ],
+        "formality":  "smart",
+        "image":  "images/blazer-tweed.webp"
+    },
+    {
+        "id":  "blazer-black",
+        "category":  "blazer",
+        "name":  "Black blazer",
+        "colors":  [
+                       "black"
+                   ],
+        "formality":  "formal",
+        "image":  "images/blazer-black.webp"
+    },
+    {
+        "id":  "blazer-olive",
+        "category":  "blazer",
+        "name":  "Olive blazer",
+        "colors":  [
+                       "green",
+                       "olive"
+                   ],
+        "formality":  "smart",
+        "image":  "images/blazer-olive.webp"
+    },
+    {
+        "id":  "coat-camel",
+        "category":  "outerwear",
+        "name":  "Camel overcoat",
+        "colors":  [
+                       "tan"
+                   ],
+        "formality":  "smart",
+        "image":  "images/coat-camel.webp"
+    },
+    {
+        "id":  "coat-black",
+        "category":  "outerwear",
+        "name":  "Black overcoat",
+        "colors":  [
+                       "black"
+                   ],
+        "formality":  "formal",
+        "image":  "images/coat-black.webp"
+    },
+    {
+        "id":  "jacket-leather",
+        "category":  "outerwear",
+        "name":  "Brown leather jacket",
+        "colors":  [
+                       "brown"
+                   ],
+        "formality":  "casual",
+        "image":  "images/jacket-leather.webp"
+    },
+    {
+        "id":  "jacket-bomber",
+        "category":  "outerwear",
+        "name":  "Navy bomber jacket",
+        "colors":  [
+                       "navy"
+                   ],
+        "formality":  "casual",
+        "image":  "images/jacket-bomber.webp"
+    },
+    {
+        "id":  "jacket-field",
+        "category":  "outerwear",
+        "name":  "Olive field jacket",
+        "colors":  [
+                       "green",
+                       "olive"
+                   ],
+        "formality":  "casual",
+        "image":  "images/jacket-field.webp"
+    },
+    {
+        "id":  "pocket-white",
+        "category":  "accessory",
+        "name":  "White pocket square with navy trim",
+        "colors":  [
+                       "white"
+                   ],
+        "formality":  "formal",
+        "image":  "images/pocket-white.webp"
+    },
+    {
+        "id":  "pocket-paisley",
+        "category":  "accessory",
+        "name":  "Burgundy paisley pocket square",
+        "colors":  [
+                       "burgundy"
+                   ],
+        "formality":  "formal",
+        "image":  "images/pocket-paisley.webp"
+    },
+    {
+        "id":  "sunglasses-tortoise",
+        "category":  "accessory",
+        "name":  "Tortoiseshell sunglasses",
+        "colors":  [
+                       "brown"
+                   ],
+        "formality":  "casual",
+        "image":  "images/sunglasses-tortoise.webp"
+    },
+    {
+        "id":  "scarf-navy",
+        "category":  "accessory",
+        "name":  "Navy wool scarf",
+        "colors":  [
+                       "navy"
+                   ],
+        "formality":  "smart",
+        "image":  "images/scarf-navy.webp"
+    },
+    {
+        "id":  "cufflinks-silver",
+        "category":  "accessory",
+        "name":  "Silver cufflinks",
+        "colors":  [
+                       "gray"
+                   ],
+        "formality":  "formal",
+        "image":  "images/cufflinks-silver.webp"
+    },
+    {
+        "id":  "scarf-olive",
+        "category":  "accessory",
+        "name":  "Olive wool scarf",
+        "colors":  [
+                       "green",
+                       "olive"
+                   ],
+        "formality":  "casual",
+        "image":  "images/scarf-olive.webp"
+    },
+    {
+        "id":  "sunglasses-black",
+        "category":  "accessory",
+        "name":  "Black round sunglasses",
+        "colors":  [
+                       "black"
+                   ],
+        "formality":  "casual",
+        "image":  "images/sunglasses-black.webp"
+    },
+    {
+        "id":  "cufflinks-gold",
+        "category":  "accessory",
+        "name":  "Gold cufflinks",
+        "colors":  [
+                       "tan"
+                   ],
+        "formality":  "formal",
+        "image":  "images/cufflinks-gold.webp"
+    }
+]
