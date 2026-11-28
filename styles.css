@@ -202,3 +202,13 @@ footer{padding:3rem 2.5rem;border-top:1px solid var(--border);text-align:center;
   .stylist-layout .outfit-result{max-width:none}
   .board-wrap.has-suit{grid-template-columns:220px 1fr;align-items:start}
 }
+/* home background: dim diagonal scroll of all suit boards */
+.hero{overflow:hidden;background:radial-gradient(ellipse at 50% 40%,rgba(42,26,22,.5),var(--bg) 75%)}
+.bg-marquee{position:absolute;inset:-35% -25%;display:flex;flex-direction:column;justify-content:center;gap:14px;transform:rotate(-14deg);opacity:.25;pointer-events:none;z-index:0}
+.bg-row{display:flex;gap:14px;width:max-content;animation:slideL 90s linear infinite}
+.bg-row:nth-child(even){animation-name:slideR}
+.bg-row img{width:150px;height:150px;object-fit:cover;border-radius:8px;flex:none}
+@keyframes slideL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes slideR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.hero-text,.hero-img{position:relative;z-index:1}
+@media(min-width:900px){.bg-row img{width:220px;height:220px}}

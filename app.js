@@ -237,3 +237,16 @@ showResult = function (j) {
     + (suit ? '<button type="button" class="btn" data-open="' + esc(suit.id) + '">View full suit guide</button>' : '')
     + '<button type="button" class="btn btn-ghost" id="again">Try again</button></div></div>';
 };
+/* Home background: slow diagonal scroll of all suit boards (appended) */
+function buildMarquee() {
+  var box = document.getElementById('bg-marquee');
+  if (!box || !OUTFITS.length) return;
+  var imgs = OUTFITS.map(function (o) { return o.image; });
+  function row(list) {
+    return '<div class="bg-row">' + list.concat(list).map(function (s) {
+      return '<img src="' + esc(s) + '" alt="" width="220" height="220" loading="lazy" decoding="async">';
+    }).join('') + '</div>';
+  }
+  box.innerHTML = row(imgs) + row(imgs.slice().reverse()) + row(imgs.slice(5).concat(imgs.slice(0, 5))) + row(imgs.slice(9).concat(imgs.slice(0, 9)));
+}
+var _mq = setInterval(function () { if (OUTFITS.length) { clearInterval(_mq); buildMarquee(); } }, 200);
