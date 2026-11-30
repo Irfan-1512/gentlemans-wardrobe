@@ -45,13 +45,14 @@
         <div class="bg-marquee" id="bg-marquee" aria-hidden="true"></div>
     <div class="hero-text">
       <p class="tag">The men's style authority</p>
-      <h1>Dress like<br><em>you mean it.</em></h1>
+      <h1>Dress like<br><em>y<span class="portal-o">o</span>u mean it.</em></h1>
       <p id="hero-tagline"></p>
       <div class="actions">
         <button class="btn" onclick="showPage('styler')">Ask the stylist</button>
         <button class="btn btn-ghost" onclick="showPage('suits')">Explore suits</button>
       </div>
     </div>
+    <button type="button" class="portal-btn" id="portal-btn" aria-label="Enter the stylist" hidden></button>
     <img class="hero-img" src="images/navy.webp" alt="Navy suit outfit board with shirt, tie, shoes, belt and watch" width="900" height="900">
   </section>
   <section class="wrap">
@@ -347,6 +348,8 @@
   <div class="footer-copy">© 2026 GENTLEMAN'S WARDROBE</div>
 </footer>
 <div class="toast" id="toast" role="status"></div>
+<button type="button" class="portal-skip" id="portal-skip" hidden>Skip</button>
 <script src="app.js"></script>
+<script src="portal.js"></script>
 </body>
 </html>
