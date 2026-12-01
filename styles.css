@@ -212,14 +212,12 @@ footer{padding:3rem 2.5rem;border-top:1px solid var(--border);text-align:center;
 @keyframes slideR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 .hero-text,.hero-img{position:relative;z-index:1}
 @media(min-width:900px){.bg-row img{width:220px;height:220px}}
-/* --- Letter portal --- */
-.portal-btn{position:absolute;z-index:2;width:44px;height:44px;padding:0;border:1px solid var(--tan);border-radius:50%;background:transparent;cursor:pointer}
-.portal-btn::after{content:"";position:absolute;inset:-1px;border:1px solid var(--tan);border-radius:50%;animation:portalPulse 2s ease-out infinite}
-.portal-btn:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
-@keyframes portalPulse{from{transform:scale(1);opacity:.7}to{transform:scale(1.8);opacity:0}}
-.portal-skip{position:fixed;top:12px;right:12px;z-index:400;min-height:44px;padding:0 1.2rem;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);color:var(--cream);font:inherit;cursor:pointer}
-body.portal-run #page-home{overflow:hidden;overflow:clip}
-body.portal-run .hero{z-index:2;will-change:transform;transform-origin:var(--px) var(--py);
-  -webkit-mask-image:radial-gradient(circle at var(--px) var(--py),transparent calc(var(--pr) - .5px),#000 var(--pr));
-  mask-image:radial-gradient(circle at var(--px) var(--py),transparent calc(var(--pr) - .5px),#000 var(--pr))}
-body.portal-run #page-styler{display:block;position:fixed;inset:0;z-index:1;overflow:hidden;background:var(--bg)}
+/* --- Ask the stylist: text bar --- */
+.stylist-form>label{display:block;font-size:.8rem;color:var(--tan)}
+textarea{width:100%;min-height:96px;resize:vertical;background:var(--surface);color:var(--cream);border:1px solid var(--line);border-radius:var(--radius);padding:.8rem;font:400 1rem/1.5 var(--body)}
+textarea:focus-visible{outline:2px solid var(--tan);outline-offset:2px}
+.send-row{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.count{font-size:.75rem;color:var(--tan)}
+.outfit-result p{max-width:60ch}
+.tile.no-img{display:flex;flex-direction:column;justify-content:center;min-height:96px;padding:.7rem;border:1px dashed var(--line);border-radius:8px;background:var(--bg)}
+.tile.no-img figcaption{margin-top:0}

@@ -45,14 +45,13 @@
         <div class="bg-marquee" id="bg-marquee" aria-hidden="true"></div>
     <div class="hero-text">
       <p class="tag">The men's style authority</p>
-      <h1>Dress like<br><em>y<span class="portal-o">o</span>u mean it.</em></h1>
+      <h1>Dress like<br><em>you mean it.</em></h1>
       <p id="hero-tagline"></p>
       <div class="actions">
         <button class="btn" onclick="showPage('styler')">Ask the stylist</button>
         <button class="btn btn-ghost" onclick="showPage('suits')">Explore suits</button>
       </div>
     </div>
-    <button type="button" class="portal-btn" id="portal-btn" aria-label="Enter the stylist" hidden></button>
     <img class="hero-img" src="images/navy.webp" alt="Navy suit outfit board with shirt, tie, shoes, belt and watch" width="900" height="900">
   </section>
   <section class="wrap">
@@ -68,8 +67,8 @@
   <section class="light"><div class="wrap">
     <p class="tag">FAQ</p>
     <h2 class="title">Good to know</h2>
-    <details><summary>How does the AI stylist work?</summary><p>You choose an occasion, budget and colour. An AI model picks the best match from our 15 suit guides and explains why.</p></details>
-    <details><summary>Does it use my photos or personal details?</summary><p>No. The stylist only receives the three choices you make. We never ask for photos, names or emails.</p></details>
+    <details><summary>How does the AI stylist work?</summary><p>You type what you need, such as the occasion, budget and colours. An AI model suggests one look with a suit and one without, using our suit guides and clothing catalog.</p></details>
+    <details><summary>Does it use my photos or personal details?</summary><p>No photos. The stylist only receives the text you type, so please don't include your name, phone number or other personal details.</p></details>
     <details><summary>Can the AI get it wrong?</summary><p>Sometimes. If the AI gives an answer we don't recognise, we pick the closest suit from our own guides and tell you so.</p></details>
     <details><summary>Is it free?</summary><p>Yes, completely free. Some shopping links are affiliate links, which may earn us a small commission at no cost to you.</p></details>
     <details><summary>Where are my reviews stored?</summary><p>Reviews are saved in your own browser only, so other visitors can't see them yet.</p></details>
@@ -84,17 +83,12 @@
   <div class="wrap">
     <p class="tag">AI stylist</p>
     <h2 class="title">Ask the stylist</h2>
-    <p class="sub">Three quick choices. One suit, picked for you.</p>
-    <div class="stylist-layout">
+     <p class="sub">Tell the stylist what you need. You get two looks: one with a suit, one without.</p>    <div class="stylist-layout">
     <form class="stylist-form" id="stylist-form" novalidate>
-      <div class="field"><label for="f-occasion">Occasion</label>
-        <select id="f-occasion"><option value="">Choose one</option><option value="interview">Interview</option><option value="office">Office</option><option value="wedding">Wedding</option><option value="date">Date night</option><option value="party">Party</option></select></div>
-      <div class="field"><label for="f-budget">Budget</label>
-        <select id="f-budget"><option value="">Choose one</option><option value="5000">Up to ₹5,000</option><option value="10000">Up to ₹10,000</option><option value="20000">Up to ₹20,000</option><option value="40000">Up to ₹40,000</option><option value="100000">Above ₹40,000</option></select></div>
-      <div class="field"><label for="f-color">Colour</label>
-        <select id="f-color"><option value="any">No preference</option><option value="black">Black</option><option value="charcoal">Charcoal</option><option value="gray">Gray</option><option value="navy">Navy</option><option value="blue">Blue</option><option value="olive">Olive</option><option value="green">Green</option><option value="burgundy">Burgundy</option><option value="brown">Brown</option><option value="cream">Cream</option><option value="tan">Tan</option></select></div>
-      <button class="btn" type="submit" id="f-submit">Get my look</button>
-    </form>
+  <label for="f-text">What do you need?</label>
+  <textarea id="f-text" rows="3" maxlength="300" placeholder="e.g. Interview next week, budget ₹10,000, I like navy"></textarea>
+  <div class="send-row"><span class="count" id="f-count" aria-hidden="true">0/300</span><button class="btn" type="submit" id="f-submit">Send</button></div>
+</form>
     <div class="stylist-side">
       <div id="stylist-out" aria-live="polite"></div>
       <div class="stylist-hint">
@@ -104,7 +98,7 @@
           <img src="images/charcoal.webp" alt="Charcoal suit outfit board" width="900" height="900" loading="lazy">
           <img src="images/burgundy.webp" alt="Burgundy suit outfit board" width="900" height="900" loading="lazy">
         </div>
-        <p class="sub">Pick an occasion and a budget. The stylist chooses one of our 15 suits and tells you why.</p>
+        <p class="sub">Try: “Wedding in December, budget ₹20,000, I like burgundy.”</p>
       </div>
     </div>
     </div>
@@ -348,8 +342,7 @@
   <div class="footer-copy">© 2026 GENTLEMAN'S WARDROBE</div>
 </footer>
 <div class="toast" id="toast" role="status"></div>
-<button type="button" class="portal-skip" id="portal-skip" hidden>Skip</button>
 <script src="app.js"></script>
-<script src="portal.js"></script>
+<script src="stylist-ui.js"></script>
 </body>
 </html>
