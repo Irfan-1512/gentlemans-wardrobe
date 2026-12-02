@@ -87,7 +87,13 @@
     <form class="stylist-form" id="stylist-form" novalidate>
   <label for="f-text">What do you need?</label>
   <textarea id="f-text" rows="3" maxlength="300" placeholder="e.g. Interview next week, budget ₹10,000, I like navy"></textarea>
-  <div class="send-row"><span class="count" id="f-count" aria-hidden="true">0/300</span><button class="btn" type="submit" id="f-submit">Send</button></div>
+  <div class="send-row">
+    <span class="count" id="f-count" aria-hidden="true">0/300</span>
+    <span class="send-actions">
+      <button type="button" class="link-btn" id="f-reset" hidden>Start over</button>
+      <button class="btn" type="submit" id="f-submit">Send</button>
+    </span>
+  </div>
 </form>
     <div class="stylist-side">
       <div id="stylist-out" aria-live="polite"></div>
@@ -337,6 +343,7 @@
     <a class="footer-link" onclick="showPage('reviews')" tabindex="0" role="link">Reviews</a>
     <a class="footer-link" onclick="showPage('terms')" tabindex="0" role="link">Terms of use</a>
     <a class="footer-link" onclick="showPage('privacy')" tabindex="0" role="link">Privacy policy</a>
+    <button type="button" class="footer-link" id="sound-toggle" aria-pressed="true">Sound: on</button>
   </div>
   <div style="margin:1rem 0;"><a href="https://www.instagram.com/gentlemans.wardrobe.official" target="_blank" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.6rem 1.4rem;border:1px solid var(--line);border-radius:999px;color:var(--tan);font-size:0.78rem;text-decoration:none;letter-spacing:0.08em;">📸 @gentlemans.wardrobe.official</a></div>
   <div class="footer-copy">© 2026 GENTLEMAN'S WARDROBE</div>
@@ -344,5 +351,7 @@
 <div class="toast" id="toast" role="status"></div>
 <script src="app.js"></script>
 <script src="stylist-ui.js"></script>
+<script src="transition.js"></script>
+<script src="sound.js"></script>
 </body>
 </html>

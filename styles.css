@@ -221,3 +221,27 @@ textarea:focus-visible{outline:2px solid var(--tan);outline-offset:2px}
 .outfit-result p{max-width:60ch}
 .tile.no-img{display:flex;flex-direction:column;justify-content:center;min-height:96px;padding:.7rem;border:1px dashed var(--line);border-radius:8px;background:var(--bg)}
 .tile.no-img figcaption{margin-top:0}
+/* --- Page opening: circle grows from the tapped button --- */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){animation:vtDim var(--vt-dur,1100ms) ease both}
+::view-transition-new(root){animation:vtReveal var(--vt-dur,1100ms) cubic-bezier(.65,0,.35,1) both}
+@keyframes vtDim{to{opacity:.35}}
+@keyframes vtReveal{
+  from{clip-path:circle(0px at var(--vt-x,50%) var(--vt-y,0px))}
+  to{clip-path:circle(var(--vt-r,150vmax) at var(--vt-x,50%) var(--vt-y,0px))}
+}
+html.vt .page.active{animation:none}
+#sound-toggle{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+#sound-toggle:focus-visible{outline:2px solid var(--tan);outline-offset:3px}
+/* --- Follow-ups and sharing --- */
+.send-actions{display:flex;align-items:center;gap:.5rem}
+.link-btn{background:none;border:0;min-height:44px;padding:0 .8rem;color:var(--tan);font:inherit;text-decoration:underline;cursor:pointer}
+.link-btn:focus-visible{outline:2px solid var(--tan);outline-offset:2px}
+#stylist-out.busy .outfit-result{opacity:.45;transition:opacity .2s}
+.share-row{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1.2rem}
+/* --- Swap button on each item --- */
+.swap{display:block;width:100%;min-height:44px;margin-top:.4rem;background:none;border:1px solid var(--line);border-radius:8px;color:var(--cream);font:inherit;font-size:.75rem;cursor:pointer;transition:border-color .2s,transform .12s}
+.swap:hover{border-color:var(--tan)}
+.swap:active{transform:scale(.97)}
+.swap:focus-visible{outline:2px solid var(--tan);outline-offset:2px}
+.board .tile.swapped{animation-delay:0s}
