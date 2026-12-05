@@ -6,10 +6,11 @@ export function createControls({ camera, canvas, joyEl, knobEl }) {
   const s = { x: OUTSIDE.x, z: OUTSIDE.z, yaw: OUTSIDE.yaw, pitch: 0, enabled: false, locked: false, t: 0 };
   const keys = new Set(); const joy = { x: 0, y: 0 };
   const SPEED = 2.2, R = 40;
+  const reducedMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   function apply(moving) {
-    s.t += moving ? 1 : 0;
-    camera.position.set(s.x, EYE_HEIGHT + (moving ? Math.sin(s.t * 0.25) * 0.02 : 0), s.z);
+    const bob = moving && !reducedMotion() ? Math.sin(s.t * 0.25) * 0.02 : 0;
+    camera.position.set(s.x, EYE_HEIGHT + bob, s.z);
     camera.rotation.set(s.pitch, s.yaw, 0);
   }
   apply(false);
@@ -23,13 +24,23 @@ export function createControls({ camera, canvas, joyEl, knobEl }) {
     joy.x = dx / R; joy.y = dy / R; knobEl.style.transform = `translate(${dx}px,${dy}px)`;
   }
   function joyEnd() { joyId = null; joy.x = joy.y = 0; knobEl.style.transform = 'translate(0,0)'; }
-  joyEl.addEventListener('pointerdown', (e) => { joyId = e.pointerId; joyEl.setPointerCapture(e.pointerId); joyMove(e); e.preventDefault(); });
+  joyEl.addEventListener('pointerdown', (e) => {
+    if (!s.enabled || s.locked || joyId !== null) return;
+    joyId = e.pointerId;
+    try { joyEl.setPointerCapture(e.pointerId); } catch (err) {}
+    joyMove(e); e.preventDefault();
+  });
   joyEl.addEventListener('pointermove', (e) => { if (e.pointerId === joyId) joyMove(e); });
   ['pointerup', 'pointercancel'].forEach((n) => joyEl.addEventListener(n, (e) => { if (e.pointerId === joyId) joyEnd(); }));
 
   // drag to look
   let lookId = null, lx = 0, ly = 0;
-  canvas.addEventListener('pointerdown', (e) => { if (!s.enabled || s.locked) return; lookId = e.pointerId; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!s.enabled || s.locked || lookId !== null) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    lookId = e.pointerId; lx = e.clientX; ly = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
   canvas.addEventListener('pointermove', (e) => {
     if (e.pointerId !== lookId) return;
     s.yaw += (e.clientX - lx) * 0.0045; s.pitch = Math.max(-0.6, Math.min(0.6, s.pitch + (e.clientY - ly) * 0.0045));
@@ -39,9 +50,11 @@ export function createControls({ camera, canvas, joyEl, knobEl }) {
 
   // keyboard
   const typing = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
-  window.addEventListener('keydown', (e) => { if (!typing(e) && s.enabled) keys.add(e.key.toLowerCase()); });
+  window.addEventListener('keydown', (e) => {
+    if (!typing(e) && s.enabled && !e.ctrlKey && !e.metaKey && !e.altKey) keys.add(e.key.toLowerCase());
+  });
   window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
-  window.addEventListener('blur', () => keys.clear());
+  window.addEventListener('blur', () => { keys.clear(); lookId = null; joyEnd(); });
 
   function update(dt) {
     if (!s.enabled || s.locked) { apply(false); return; }
@@ -52,14 +65,18 @@ export function createControls({ camera, canvas, joyEl, knobEl }) {
     const sin = Math.sin(s.yaw), cos = Math.cos(s.yaw);
     s.x += (-sin * fwd + cos * str) * SPEED * dt; s.z += (-cos * fwd - sin * str) * SPEED * dt;
     s.x = Math.max(BOUNDS.minX, Math.min(BOUNDS.maxX, s.x)); s.z = Math.max(BOUNDS.minZ, Math.min(BOUNDS.maxZ, s.z));
+    if (len > 0.05) s.t += dt * 60;
     apply(len > 0.05);
   }
 
+  let activeMoveTween = null;
   function goTo(t, dur, done) {
-    s.locked = true; joyEnd(); keys.clear();
+    if (activeMoveTween) activeMoveTween();
+    s.locked = true; joyEnd(); keys.clear(); lookId = null;
     const from = { x: s.x, z: s.z, yaw: s.yaw, pitch: s.pitch };
     let dy = ((t.yaw - from.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; // shortest turn
-    tween(dur, (k) => { s.x = from.x + (t.x - from.x) * k; s.z = from.z + (t.z - from.z) * k; s.yaw = from.yaw + dy * k; s.pitch = from.pitch + ((t.pitch || 0) - from.pitch) * k; apply(false); }, () => { s.locked = false; if (done) done(); });  }
+    activeMoveTween = tween(dur, (k) => { s.x = from.x + (t.x - from.x) * k; s.z = from.z + (t.z - from.z) * k; s.yaw = from.yaw + dy * k; s.pitch = from.pitch + ((t.pitch || 0) - from.pitch) * k; apply(false); }, () => { activeMoveTween = null; s.locked = false; if (done) done(); });
+  }
   return {
     state: s, update, goTo,
     glideIn: (done) => goTo(INSIDE, 2.4, done),

@@ -3,14 +3,28 @@ import { EYE_HEIGHT, OUTSIDE } from './hotspots.js';
 // ---------- tiny tween helper (shared with controls.js) ----------
 const tweens = [];
 const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
-const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-export function tween(dur, fn, done) { tweens.push({ t: 0, dur: reduced ? 0.001 : Math.max(dur, 0.001), fn, done }); }
+const reducedMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+export function tween(dur, fn, done) {
+  const w = { t: 0, dur: reducedMotion() ? 0.001 : Math.max(dur, 0.001), fn, done, cancelled: false };
+  tweens.push(w);
+  return () => {
+    w.cancelled = true;
+    const idx = tweens.indexOf(w);
+    if (idx !== -1) tweens.splice(idx, 1);
+  };
+}
 export function stepTweens(dt) {
   for (let i = tweens.length - 1; i >= 0; i--) {
-    const w = tweens[i]; w.t += dt;
+    const w = tweens[i];
+    if (w.cancelled) { tweens.splice(i, 1); continue; }
+    w.t += dt;
     const k = Math.min(w.t / w.dur, 1);
     w.fn(ease(k));
-    if (k >= 1) { tweens.splice(i, 1); if (w.done) w.done(); }
+    if (k >= 1) {
+      const idx = tweens.indexOf(w);
+      if (idx !== -1) tweens.splice(idx, 1);
+      if (w.done && !w.cancelled) w.done();
+    }
   }
 }
 
@@ -38,9 +52,11 @@ function textPlane(text, w, h, opts = {}) {
 }
 
 export function createWorld(host, outfits, opts = {}) {
+  const initW = host.clientWidth || window.innerWidth || 1;
+  const initH = host.clientHeight || window.innerHeight || 1;
   const renderer = new THREE.WebGLRenderer({ antialias: !opts.lowPower, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.lowPower ? 1 : 1.5));
-  renderer.setSize(host.clientWidth, host.clientHeight);
+  renderer.setSize(initW, initH);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   host.appendChild(renderer.domElement);
   renderer.domElement.style.touchAction = 'none';
@@ -49,7 +65,7 @@ export function createWorld(host, outfits, opts = {}) {
   scene.background = new THREE.Color(0x120c09);
   scene.fog = new THREE.Fog(0x120c09, 12, 26);
   const fovFor = (a) => (a >= 1 ? 65 : Math.min(100, 65 + (1 - a) * 55));   // wider view on portrait phones
-  const camera = new THREE.PerspectiveCamera(fovFor(host.clientWidth / host.clientHeight), host.clientWidth / host.clientHeight, 0.1, 60);
+  const camera = new THREE.PerspectiveCamera(fovFor(initW / initH), initW / initH, 0.1, 60);
   camera.rotation.order = 'YXZ';
   camera.position.set(OUTSIDE.x, EYE_HEIGHT, OUTSIDE.z);
 
@@ -278,9 +294,9 @@ export function createWorld(host, outfits, opts = {}) {
     roughness: 0.55
   });
 
-  // Subtle decorative floor strips
+  // Subtle decorative floor strips (kept below the runner height to prevent z-fighting)
   for (const z of [-3.2, -11.8]) {
-    box(scene, 2.7, 0.012, 0.025, 0, 0.018, z, floorAccent);
+    box(scene, 2.7, 0.012, 0.025, 0, 0.006, z, floorAccent);
   }
 
     // cupboards (built facing +z, then turned to face the room)
@@ -288,27 +304,41 @@ export function createWorld(host, outfits, opts = {}) {
   const fallbackColors = [0x2a2a2a, 0x1f2a44, 0x111111, 0x8a8a8a, 0x556b2f, 0x2c4a8a, 0x5a1a24, 0x1f4a35, 0x4a3426, 0x2e2e36, 0x3a3f4a, 0xe8dcc0, 0xb98f5a, 0x3b6ea5, 0x59626b];
   function makeCupboard(id, side, z, fill, label, opts = {}) {
     const g = new THREE.Group();
-    box(g, 2.4, 0.1, 1.0, 0, 0.05, 0, woodDark); box(g, 2.4, 0.1, 1.0, 0, 2.85, 0, wood);
-    box(g, 0.08, 2.8, 1.0, -1.16, 1.4, 0, wood); box(g, 0.08, 2.8, 1.0, 1.16, 1.4, 0, wood);
-    box(g, 2.4, 2.8, 0.06, 0, 1.4, -0.47, inner);
-    fill(g);
-    const doorH = opts.drawer ? 2.15 : 2.75, doorY = opts.drawer ? 1.7 : 1.45;   // with a drawer the doors start higher
+    const upper = opts.drawer ? new THREE.Group() : g;
+    if (opts.drawer) g.add(upper);
+
+    box(g, 2.4, 0.1, 1.0, 0, 0.05, 0, woodDark); box(upper, 2.4, 0.1, 1.0, 0, 2.85, 0, wood);
+    if (opts.drawer) {
+      // Keep the lower drawer bay separate from the upper style group so raycasting never confuses them
+      box(g, 0.08, 0.47, 1.0, -1.16, 0.335, 0, wood); box(g, 0.08, 0.47, 1.0, 1.16, 0.335, 0, wood);
+      box(g, 2.4, 0.47, 0.06, 0, 0.335, -0.47, inner);
+      box(upper, 0.08, 2.23, 1.0, -1.16, 1.685, 0, wood); box(upper, 0.08, 2.23, 1.0, 1.16, 1.685, 0, wood);
+      box(upper, 2.4, 2.23, 0.06, 0, 1.685, -0.47, inner);
+    } else {
+      box(upper, 0.08, 2.8, 1.0, -1.16, 1.4, 0, wood); box(upper, 0.08, 2.8, 1.0, 1.16, 1.4, 0, wood);
+      box(upper, 2.4, 2.8, 0.06, 0, 1.4, -0.47, inner);
+    }
+    fill(upper);
+    const doorH = opts.drawer ? 2.15 : 2.68, doorY = opts.drawer ? 1.7 : 1.45;   // with a drawer the doors start higher
     function door(px, dir) {
-      const p = new THREE.Group(); p.position.set(px, doorY, 0.5); g.add(p);
+      const p = new THREE.Group(); p.position.set(px, doorY, 0.5); upper.add(p);
       box(p, 1.2, doorH, 0.05, dir * -0.6, 0, 0, wood); box(p, 0.9, doorH - 0.45, 0.02, dir * -0.6, 0, 0.035, woodDark); box(p, 0.05, 0.25, 0.05, dir * -1.05, 0, 0.06, brass);
       return p;
     }
     const dl = door(-1.2, -1), dr = door(1.2, 1);
-    const lb = textPlane(label, 2.2, 0.5, { size: 64 }); lb.position.set(0, 3.25, 0.5); g.add(lb);
+    const lb = textPlane(label, 2.2, 0.5, { size: 64 }); lb.position.set(0, 3.25, 0.5); upper.add(lb);
     g.position.set(side * 3.5, 0, z); g.rotation.y = -side * Math.PI / 2;
     scene.add(g);
-      cupboards[id] = { group: g, open: false, set(open) {      if (this.open === open) return; this.open = open;
+    let doorTween = null;
+    cupboards[id] = { group: upper, open: false, set(open) {
+      if (this.open === open) return; this.open = open;
+      if (doorTween) doorTween();
       const a0l = dl.rotation.y, a0r = dr.rotation.y, a1l = open ? -1.75 : 0, a1r = open ? 1.75 : 0;
-      tween(0.7, (k) => { dl.rotation.y = a0l + (a1l - a0l) * k; dr.rotation.y = a0r + (a1r - a0r) * k; });
+      doorTween = tween(0.7, (k) => { dl.rotation.y = a0l + (a1l - a0l) * k; dr.rotation.y = a0r + (a1r - a0r) * k; }, () => { doorTween = null; });
     } };
     if (opts.drawer) {   // a drawer under the doors that slides out toward you
       const drawer = new THREE.Group(); drawer.position.set(0, 0.34, 0.0); g.add(drawer);
-      box(drawer, 2.2, 0.4, 0.05, 0, 0, 0.5, wood); box(drawer, 0.6, 0.04, 0.05, 0, 0, 0.55, brass);
+      box(drawer, 2.22, 0.42, 0.05, 0, 0, 0.5, wood); box(drawer, 0.6, 0.04, 0.05, 0, 0, 0.55, brass);
       box(drawer, 2.1, 0.04, 0.9, 0, -0.16, 0.05, woodDark);
       box(drawer, 0.04, 0.2, 0.9, -1.03, -0.06, 0.05, woodDark); box(drawer, 0.04, 0.2, 0.9, 1.03, -0.06, 0.05, woodDark); box(drawer, 2.1, 0.2, 0.04, 0, -0.06, -0.4, woodDark);
 
@@ -341,32 +371,32 @@ for (const x of [-0.68, -0.18, 0.32, 0.78]) {
 
 // WATCH DISPLAY
 const watch = new THREE.Group();
-watch.position.set(-0.68, -0.065, 0.03);
+watch.position.set(-0.68, -0.085, 0.03);
 drawer.add(watch);
 
-// Watch straps
-box(watch, 0.10, 0.025, 0.24, 0, 0, 0, leather);
+// Watch strap lying flat along the tray
+box(watch, 0.09, 0.02, 0.34, 0, 0, 0, leather);
 
-// Watch face
+// Watch face lying upward toward the viewer
 const watchFace = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.105, 0.105, 0.035, 20),
+  new THREE.CylinderGeometry(0.085, 0.085, 0.028, 20),
   gold
 );
-watchFace.rotation.x = Math.PI / 2;
-watchFace.position.z = 0.14;
+watchFace.position.y = 0.018;
 watch.add(watchFace);
 
 // Watch dial
 const dial = new THREE.Mesh(
-  new THREE.CircleGeometry(0.082, 20),
+  new THREE.CircleGeometry(0.068, 20),
   cream
 );
-dial.position.z = 0.162;
+dial.rotation.x = -Math.PI / 2;
+dial.position.y = 0.034;
 watch.add(dial);
 
 // Watch hands
-box(watch, 0.012, 0.07, 0.008, 0, 0.025, 0.17, leather);
-box(watch, 0.055, 0.012, 0.008, 0.02, 0, 0.17, leather);
+box(watch, 0.01, 0.006, 0.052, 0, 0.038, -0.018, leather);
+box(watch, 0.042, 0.006, 0.01, 0.016, 0.038, 0, leather);
 
 // BELT DISPLAY
 const belt = new THREE.Mesh(
@@ -450,10 +480,12 @@ for (let i = 0; i < 4; i++) {
   drawer.add(stud);
 }
 
-      cupboards[opts.drawer] = { group: g, open: false, set(open) {
+      let drawerTween = null;
+      cupboards[opts.drawer] = { group: drawer, open: false, set(open) {
         if (this.open === open) return; this.open = open;
+        if (drawerTween) drawerTween();
         const z0 = drawer.position.z, z1 = open ? 0.55 : 0;
-        tween(0.6, (k) => { drawer.position.z = z0 + (z1 - z0) * k; });
+        drawerTween = tween(0.6, (k) => { drawer.position.z = z0 + (z1 - z0) * k; }, () => { drawerTween = null; });
       } };
     }
   }
@@ -549,12 +581,11 @@ for (let i = 0; i < 4; i++) {
 
       const jacketMat = mat(color, { roughness: 0.88 });
       const lapelMat = mat(color.clone().multiplyScalar(0.72));
-      const shirtFrontMat = shirtMat.clone();
 
       const body = new THREE.Mesh(jacketGeo, jacketMat);
       suit.add(body);
 
-      const shirt = new THREE.Mesh(shirtGeo, shirtFrontMat);
+      const shirt = new THREE.Mesh(shirtGeo, shirtMat);
       shirt.position.z = 0.071;
       suit.add(shirt);
 
@@ -590,15 +621,15 @@ makeCupboard('style', 1, -4, (g) => {
     roughness: 0.16
   });
 
-  // Mirror backing and glass
-  box(g, 1.02, 2.3, 0.05, -0.55, 1.48, -0.40, woodDark);
-  box(g, 0.91, 2.18, 0.025, -0.55, 1.48, -0.365, mirrorGlass);
+  // Mirror backing and glass (sits above the drawer divider shelf)
+  box(g, 1.02, 1.94, 0.05, -0.55, 1.69, -0.40, woodDark);
+  box(g, 0.91, 1.82, 0.025, -0.55, 1.69, -0.365, mirrorGlass);
 
   // Gold mirror frame
-  box(g, 1.05, 0.055, 0.06, -0.55, 2.62, -0.35, mirrorFrame);
-  box(g, 1.05, 0.055, 0.06, -0.55, 0.34, -0.35, mirrorFrame);
-  box(g, 0.055, 2.25, 0.06, -1.05, 1.48, -0.35, mirrorFrame);
-  box(g, 0.055, 2.25, 0.06, -0.05, 1.48, -0.35, mirrorFrame);
+  box(g, 1.05, 0.055, 0.06, -0.55, 2.65, -0.35, mirrorFrame);
+  box(g, 1.05, 0.055, 0.06, -0.55, 0.73, -0.35, mirrorFrame);
+  box(g, 0.055, 1.92, 0.06, -1.05, 1.69, -0.35, mirrorFrame);
+  box(g, 0.055, 1.92, 0.06, -0.05, 1.69, -0.35, mirrorFrame);
 
   // Small decorative mirror details
   const mirrorLight = mat(0xe8d9b8, {
@@ -606,12 +637,13 @@ makeCupboard('style', 1, -4, (g) => {
     roughness: 0.3
   });
 
-  box(g, 0.08, 0.08, 0.025, -0.55, 2.69, -0.34, mirrorLight);
-  box(g, 0.08, 0.08, 0.025, -0.55, 0.27, -0.34, mirrorLight);
+  box(g, 0.08, 0.08, 0.025, -0.55, 2.72, -0.34, mirrorLight);
+  box(g, 0.08, 0.08, 0.025, -0.55, 0.66, -0.34, mirrorLight);
 
   // ---------- MANNEQUIN ----------
   const mannequin = new THREE.Group();
-  mannequin.position.set(0.48, 0, 0.08);
+  mannequin.position.set(0.48, 0.62, 0.05);
+  mannequin.scale.setScalar(0.85);
   g.add(mannequin);
 
   const bodyMat = mat(0x6b1a1a, { roughness: 0.85 });
@@ -840,13 +872,13 @@ makeCupboard('style', 1, -4, (g) => {
   base.position.set(0, 0.045, 0);
   mannequin.add(base);
 
-  // ---------- DISPLAY SHELF ----------
-  box(g, 1.95, 0.07, 0.55, 0, 0.16, 0.12, woodDark);
-  box(g, 1.95, 0.035, 0.55, 0, 0.20, 0.12, brass);
+  // ---------- DISPLAY SHELF (divides upper Style bay from lower Accessories drawer) ----------
+  box(g, 2.24, 0.05, 0.94, 0, 0.59, 0.0, woodDark);
+  box(g, 2.24, 0.025, 0.04, 0, 0.59, 0.48, brass);
 
   // Decorative gold trim
-  box(g, 0.025, 2.25, 0.025, 1.08, 1.48, -0.35, mirrorFrame);
-  box(g, 0.025, 2.25, 0.025, -1.13, 1.48, -0.35, mirrorFrame);
+  box(g, 0.025, 1.92, 0.025, 1.08, 1.69, -0.35, mirrorFrame);
+  box(g, 0.025, 1.92, 0.025, -1.13, 1.69, -0.35, mirrorFrame);
 
 }, 'STYLE', { drawer: 'accessories' });
 
@@ -887,7 +919,26 @@ makeCupboard('style', 1, -4, (g) => {
     tween(1.4, (k) => { doorL.rotation.y = 1.65 * k; doorR.rotation.y = -1.65 * k; }, done);
   }
   function resize() {
-    const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.fov = fovFor(w / h); camera.updateProjectionMatrix();
+    const w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h); camera.aspect = w / h; camera.fov = fovFor(w / h); camera.updateProjectionMatrix();
   }
-  return { renderer, scene, camera, cupboards, setLooks, openEntrance, resize, render: () => renderer.render(scene, camera) };
+  function dispose() {
+    const geometries = new Set();
+    const materials = new Set();
+    const textures = new Set();
+    scene.traverse((obj) => {
+      if (obj.geometry) geometries.add(obj.geometry);
+      const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
+      mats.forEach((m) => {
+        materials.add(m);
+        if (m.map) textures.add(m.map);
+      });
+    });
+    textures.forEach((t) => t.dispose());
+    materials.forEach((m) => m.dispose());
+    geometries.forEach((g) => g.dispose());
+    renderer.dispose();
+  }
+  return { renderer, scene, camera, cupboards, setLooks, openEntrance, resize, dispose, render: () => renderer.render(scene, camera) };
 }

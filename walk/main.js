@@ -2,17 +2,24 @@ import { createWorld, stepTweens } from './scene.js';
 import { createControls } from './controls.js';
 import { initPanels } from './panels.js';
 import { HOTSPOTS, OPEN_RADIUS } from './hotspots.js';
+import * as THREE from 'three';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 
 // ---------- can this device run the walk? ----------
-function webglOk() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
+function webglOk() {
+  try {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl2') || c.getContext('webgl');
+    return !!(gl && (!gl.isContextLost || !gl.isContextLost()));
+  } catch (e) { return false; }
+}
 const lowPower = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.deviceMemory && navigator.deviceMemory <= 2);
 function showFallback(msg) { $('loading').hidden = true; $('fallback-msg').textContent = msg; $('fallback').hidden = false; }
 if (!webglOk()) showFallback('Your browser cannot show the 3D walk.');
 else if (lowPower && !params.has('force')) showFallback('This device may be too slow for the 3D walk.');
-else start();
+else start().catch(() => showFallback('The 3D walk could not start on this device.'));
 
 // ---------- sound (own small Web Audio tones, switchable) ----------
 let soundOn = true; try { soundOn = localStorage.getItem('gw_walk_sound') !== 'off'; } catch (e) {}
@@ -39,17 +46,88 @@ async function start() {
   const host = $('stage');
   let world;
   try { world = createWorld(host, outfits, { lowPower }); } catch (e) { showFallback('The 3D walk could not start on this device.'); return; }
-  world.renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); showFallback('The 3D view was interrupted.'); });
   const controls = createControls({ camera: world.camera, canvas: world.renderer.domElement, joyEl: $('joy'), knobEl: $('knob') });
-    // ---------- direct 3D cupboard clicking ----------
+  const act = $('act'), hint = $('hint');
+  let inside = false, nearby = null, contextLost = false, loopActive = false, entering = false;
+  let visitTimer = null, goTimer = null, doorTimer = null, hintTimer = null;
+
+  const panels = initPanels({
+    onOpen: () => { controls.setEnabled(false); act.hidden = true; },
+    onClose: () => {
+      if (inside && !contextLost) {
+        controls.setEnabled(true);
+        if (nearby) { act.textContent = 'Open: ' + nearby.label; act.hidden = false; }
+      }
+    },
+    goTo: (id) => {
+      panels.close();
+      clearTimeout(goTimer);
+      goTimer = setTimeout(() => visit(HOTSPOTS.find((h) => h.id === id)), 50);
+    },
+    onLooksChanged: (colors) => world.setLooks(colors),
+  });
+  panels.refreshLooks();   // fill the saved-looks board in the room
+
+  function setLoop(on) {
+    if (on) {
+      if (contextLost || document.hidden || loopActive) return;
+      last = performance.now();
+      world.renderer.setAnimationLoop(frame);
+      loopActive = true;
+    } else {
+      world.renderer.setAnimationLoop(null);
+      loopActive = false;
+    }
+  }
+
+  const canvas = world.renderer.domElement;
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    contextLost = true;
+    clearTimeout(visitTimer); visitTimer = null;
+    clearTimeout(goTimer); goTimer = null;
+    if (doorTimer) { clearTimeout(doorTimer); doorTimer = null; entering = false; }
+    clearTimeout(hintTimer); hintTimer = null;
+    setLoop(false);
+    controls.setEnabled(false);
+    $('intro').hidden = true;
+    $('hud').hidden = true;
+    $('joy').hidden = true;
+    act.hidden = true;
+    hint.hidden = true;
+    showFallback('The 3D view was interrupted.');
+    panels.close();
+  });
+
+  canvas.addEventListener('webglcontextrestored', () => {
+    if (!contextLost) return;
+    contextLost = false;
+    $('fallback').hidden = true;
+    world.resize();
+    if (inside) {
+      $('hud').hidden = false;
+      $('joy').hidden = false;
+      controls.setEnabled(!panels.isOpen());
+    } else if (!entering) {
+      $('intro').hidden = false;
+    }
+    setLoop(true);
+  });
+
+  // ---------- direct 3D cupboard clicking ----------
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  const canvas = world.renderer.domElement;
+  const pickTargets = [
+    { id: 'suits', group: world.cupboards.suits?.group },
+    { id: 'style', group: world.cupboards.style?.group },
+    { id: 'accessories', group: world.cupboards.accessories?.group }
+  ].filter((t) => t.group);
 
   let pointerStart = null;
 
   canvas.addEventListener('pointerdown', (e) => {
-    if (!inside || controls.state.locked || panels.isOpen()) return;
+    if (contextLost || !inside || controls.state.locked || panels.isOpen()) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
 
     pointerStart = {
       x: e.clientX,
@@ -69,25 +147,18 @@ async function start() {
     pointerStart = null;
 
     // Ignore mouse/touch dragging used for looking around.
-    if (moved > 8 || !inside || controls.state.locked || panels.isOpen()) return;
+    if (moved > 8 || contextLost || !inside || controls.state.locked || panels.isOpen()) return;
 
     const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
 
     pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
     raycaster.setFromCamera(pointer, world.camera);
 
-    const targets = [
-      { id: 'suits', group: world.cupboards.suits?.group },
-      { id: 'style', group: world.cupboards.style?.group },
-      { id: 'accessories', group: world.cupboards.accessories?.group }
-    ];
-
-    const groups = targets.filter(t => t.group);
-
     const hits = raycaster.intersectObjects(
-      groups.map(t => t.group),
+      pickTargets.map((t) => t.group),
       true
     );
 
@@ -97,76 +168,84 @@ async function start() {
     let selected = null;
 
     while (object && !selected) {
-      selected = groups.find(t => t.group === object);
+      selected = pickTargets.find((t) => t.group === object);
       object = object.parent;
     }
 
     if (!selected) return;
 
-    // Style and Accessories share a cupboard.
-    // Use the clicked position to distinguish its drawer.
-    const h = HOTSPOTS.find(item => item.id === selected.id);
+    const h = HOTSPOTS.find((item) => item.id === selected.id);
     if (!h) return;
 
     sfx.tap();
     visit(h);
   });
 
-  canvas.addEventListener('pointercancel', () => {
-    pointerStart = null;
+  canvas.addEventListener('pointercancel', (e) => {
+    if (pointerStart && pointerStart.id === e.pointerId) pointerStart = null;
   });
-  const act = $('act'), hint = $('hint');
-  let inside = false, nearby = null;
 
-  const panels = initPanels({
-    onOpen: () => { controls.setEnabled(false); act.hidden = true; },
-    onClose: () => { if (inside) controls.setEnabled(true); },
-    goTo: (id) => { panels.close(); setTimeout(() => visit(HOTSPOTS.find((h) => h.id === id)), 50); },
-    onLooksChanged: (colors) => world.setLooks(colors),
-  });
-  panels.refreshLooks();   // fill the saved-looks board in the room
-  function visit(h) {   // walk to the spot, open the cupboard, then show its panel
-    if (!inside || !h || controls.state.locked) return;
+  function visit(h, openerEl) {   // walk to the spot, open the cupboard, then show its panel
+    if (contextLost || !inside || !h || controls.state.locked) return;
+    clearTimeout(visitTimer);
+    clearTimeout(goTimer);
     panels.close(); act.hidden = true;
     const dist = controls.distanceTo(h);
+    const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     controls.goTo(h, Math.max(0.8, Math.min(2.4, dist * 0.3)), () => {
-    if (h.opens) { sfx.cupboard(); world.cupboards[h.opens].set(true); }
-    setTimeout(() => panels.open(h.panel), h.opens ? 700 : 150);
+      if (contextLost || !inside) return;
+      if (h.opens) { sfx.cupboard(); world.cupboards[h.opens].set(true); }
+      visitTimer = setTimeout(() => {
+        visitTimer = null;
+        if (!contextLost && inside && !controls.state.locked) panels.open(h.panel, openerEl);
+      }, reduced ? 30 : (h.opens ? 700 : 150));
     });
   }
 
   // jump menu (also the quickest way to record the demo video)
   HOTSPOTS.forEach((h) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = h.label;
-    b.addEventListener('click', () => { sfx.tap(); visit(h); }); $('jump').append(b);
+    b.addEventListener('click', () => { sfx.tap(); visit(h, b); }); $('jump').append(b);
   });
-  act.addEventListener('click', () => { if (nearby) { sfx.tap(); visit(nearby); } });
+  act.addEventListener('click', () => { if (nearby) { sfx.tap(); visit(nearby, act); } });
 
   // ---------- intro: open the door ----------
   $('loading').hidden = true; $('intro').hidden = false;
   $('open-door').addEventListener('click', () => {
+    if (entering || inside || contextLost) return;
+    entering = true;
     $('intro').hidden = true; sfx.door();
     world.openEntrance(() => {});
-    setTimeout(() => controls.glideIn(() => {
-      inside = true; controls.setEnabled(true); $('hud').hidden = false; $('joy').hidden = false;
-      hint.textContent = matchMedia('(pointer:coarse)').matches ? 'Drag the joystick to walk. Drag the screen to look around.' : 'Walk with W A S D or the arrow keys. Drag the mouse to look around.';
-      hint.hidden = false; setTimeout(() => { hint.hidden = true; }, 6000);
-    }), 800);
+    doorTimer = setTimeout(() => {
+      doorTimer = null;
+      if (contextLost) { entering = false; return; }
+      controls.glideIn(() => {
+        entering = false;
+        if (contextLost) return;
+        inside = true; controls.setEnabled(true); $('hud').hidden = false; $('joy').hidden = false;
+        hint.textContent = matchMedia('(pointer:coarse)').matches ? 'Drag the joystick to walk. Drag the screen to look around.' : 'Walk with W A S D or the arrow keys. Drag the mouse to look around.';
+        hint.hidden = false;
+        clearTimeout(hintTimer);
+        hintTimer = setTimeout(() => { hint.hidden = true; }, 6000);
+      });
+    }, 800);
   });
 
   // ---------- loop ----------
   let last = performance.now();
   function frame(now) {
+    if (contextLost) return;
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
     stepTweens(dt); controls.update(dt);
     if (inside && !controls.state.locked) {
       nearby = null; let best = OPEN_RADIUS;
       HOTSPOTS.forEach((h) => { const d = controls.distanceTo(h); if (d < best) { best = d; nearby = h; } });
       if (nearby && !panels.isOpen()) { act.textContent = 'Open: ' + nearby.label; act.hidden = false; } else act.hidden = true;
-      HOTSPOTS.forEach((h) => { if (h.opens && controls.distanceTo(h) > OPEN_RADIUS + 1) world.cupboards[h.opens].set(false); });    }
+      HOTSPOTS.forEach((h) => { if (h.opens && controls.distanceTo(h) > OPEN_RADIUS + 1) world.cupboards[h.opens].set(false); });
+    }
     world.render();
   }
-  world.renderer.setAnimationLoop(frame);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) world.renderer.setAnimationLoop(null); else { last = performance.now(); world.renderer.setAnimationLoop(frame); } });
-  window.addEventListener('resize', () => world.resize());
+  setLoop(true);
+  document.addEventListener('visibilitychange', () => setLoop(!document.hidden));
+  window.addEventListener('resize', () => { if (!contextLost) world.resize(); });
 }

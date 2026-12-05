@@ -49,6 +49,20 @@
   </div>
 </section>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="main.js"></script>
+<script type="module">
+  import('./main.js').catch(() => {
+    const l = document.getElementById('loading');
+    const m = document.getElementById('fallback-msg');
+    const f = document.getElementById('fallback');
+    if (l) l.hidden = true;
+    if (m) m.textContent = 'The 3D walk could not load. Check your connection or visit the main site.';
+    if (f) f.hidden = false;
+  });
+</script>
+<script nomodule>
+  document.getElementById('loading').hidden = true;
+  document.getElementById('fallback-msg').textContent = 'Your browser does not support the 3D walk.';
+  document.getElementById('fallback').hidden = false;
+</script>
 </body>
 </html>

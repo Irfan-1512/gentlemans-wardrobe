@@ -22,7 +22,11 @@ const base = `http://localhost:${server.address().port}`;
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const results = []; let failed = 0;
-async function step(name, fn) { try { await fn(); results.push('PASS  ' + name); } catch (e) { failed++; results.push('FAIL  ' + name + '\n      ' + String(e.message).split('\n')[0]); } }
+async function step(name, fn) {
+  const t0 = Date.now();
+  try { await fn(); results.push(`PASS  ${name} (${Date.now() - t0}ms)`); }
+  catch (e) { failed++; results.push(`FAIL  ${name} (${Date.now() - t0}ms)\n      ` + String(e.message).split('\n').slice(0, 4).join(' | ')); }
+}
 
 async function newPage() {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
@@ -59,13 +63,21 @@ const mockLook = { show: 'both', fallback: false,
     assert.equal(await page.locator('#jump .chip').count(), 6);
   });
   await step('Suits cupboard lists all 15 suits and opens a detail view', async () => {
-    await page.click('#jump .chip >> text=Suits');
+    const opener = page.locator('#jump .chip >> text=Suits');
+    await opener.focus();
+    await opener.click();
     await page.waitForSelector('#panel:not([hidden])', { timeout: 20000 });
     assert.equal(await page.locator('#panel-title').textContent(), 'The suit rail');
+    // Focus moved inside dialog
+    assert.equal(await page.evaluate(() => document.getElementById('panel').contains(document.activeElement)), true);
     assert.equal(await page.locator('#panel-body .card').count(), 15);
     await page.locator('#panel-body .card').first().click();
     assert.ok((await page.locator('#panel-body h3').first().textContent()).length > 2);
+    // Focus stays inside dialog after switching to detail view
+    assert.equal(await page.evaluate(() => document.getElementById('panel').contains(document.activeElement)), true);
     await page.keyboard.press('Escape'); assert.equal(await page.locator('#panel').isHidden(), true);
+    // Focus returned to original opener
+    assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Suits');
   });
   await step('Style cupboard: a short request is refused with an explanation, no server call', async () => {
     await page.click('#jump .chip >> text=Style');
@@ -80,6 +92,9 @@ const mockLook = { show: 'both', fallback: false,
     assert.equal(await page.locator('.look').count(), 2);
     assert.equal(lastBody.message, 'Interview next week, navy, mid budget');
     assert.ok(await page.locator('.piece img').count() >= 3);
+    // Check Swap (.btn.small) touch target size on 390x780 mobile
+    const swapBox = await page.locator('.piece button:has-text("Swap")').first().boundingBox();
+    assert.ok(swapBox && swapBox.width >= 43.5 && swapBox.height >= 43.5, 'Swap button too small: ' + JSON.stringify(swapBox));
   });
   await step('Swap changes a piece instantly with no extra server call', async () => {
     const before = await page.locator('.piece-name').first().textContent(); const calls = stylistCalls;
@@ -103,6 +118,25 @@ const mockLook = { show: 'both', fallback: false,
   await step('Start over clears the looks', async () => {
     await page.click('text=Start over'); assert.equal(await page.locator('.look').count(), 0);
     await page.keyboard.press('Escape');
+  });
+  await step('Style panel handles malformed and HTTP 500 responses gracefully', async () => {
+    let mode = 'badjson';
+    await page.unroute('**/.netlify/functions/stylist');
+    await page.route('**/.netlify/functions/stylist', (r) => {
+      if (mode === 'badjson') r.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+      else r.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'Server busy' }) });
+    });
+    await page.click('#jump .chip >> text=Style');
+    await page.waitForSelector('#panel:not([hidden])', { timeout: 20000 });
+    await page.fill('#q', 'Navy suit for office'); await page.click('button[type=submit]');
+    await page.waitForSelector('#panel .error', { timeout: 10000 });
+    assert.match(await page.locator('#panel .error').textContent(), /Could not understand/i);
+    mode = 'err500';
+    await page.fill('#q', 'Charcoal suit for wedding'); await page.click('button[type=submit]');
+    await page.waitForFunction(() => /Server busy/.test(document.querySelector('#panel .error')?.textContent || ''), null, { timeout: 10000 });
+    await page.keyboard.press('Escape');
+    await page.unroute('**/.netlify/functions/stylist');
+    await page.route('**/.netlify/functions/stylist', (r) => { stylistCalls++; lastBody = JSON.parse(r.request().postData()); r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockLook) }); });
   });
   await step('Accessories drawer lists watches, belts, ties and pocket squares', async () => {
     await page.click('#jump .chip >> text=Accessories');
@@ -132,6 +166,9 @@ const mockLook = { show: 'both', fallback: false,
     assert.ok(await page.locator('#panel-body ol li').count() >= 5);
     await page.locator('.chip2 >> text=Silk tie').click();
     assert.match(await page.locator('.heat').textContent(), /Low heat.*110 °C/);
+    await page.locator('summary >> text=More items').click();
+    await page.locator('.chip2 >> text=Leather belt').click();
+    assert.match(await page.locator('.heat').textContent(), /Do not iron/i);
   });
   await step('Iron & Info also holds Reviews, FAQ, Terms and Privacy', async () => {
     await page.click('button[role=tab] >> text=Reviews');
@@ -149,9 +186,284 @@ const mockLook = { show: 'both', fallback: false,
     await page.click('#jump .chip >> text=Window');
     await page.waitForSelector('#panel:not([hidden])', { timeout: 20000 });
     assert.match(await page.locator('#panel-body').textContent(), /explore/i);
+    await page.keyboard.press('Escape');
+  });
+  await step('direct 3D clicks distinguish Accessories drawer (closed & open) from Style and Suits cupboards', async () => {
+    // Move to the Style cupboard (drawer is still closed) and close the panel
+    await page.click('#jump .chip >> text=Style');
+    await page.waitForSelector('#panel:not([hidden])', { timeout: 20000 });
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#panel', { state: 'hidden', timeout: 5000 });
+    const box = await page.locator('#stage canvas').boundingBox();
+    // Click upper half (y = 42%): Style cupboard doors/interior -> opens Ask the stylist
+    await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.42);
+    await page.waitForSelector('#panel:not([hidden])', { timeout: 20000 });
+    assert.equal(await page.locator('#panel-title').textContent(), 'Ask the stylist');
+    await page.keyboard.press('Escape');
+    // Click the CLOSED Accessories drawer at the bottom of the same cabinet (y = 87%) -> must open Accessories drawer, NOT Style!
+    await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.87);
+    await page.waitForSelector('#panel:not([hidden])', { timeout: 20000 });
+    assert.equal(await page.locator('#panel-title').textContent(), 'Accessories drawer');
+    await page.keyboard.press('Escape');
+    // Now click center of the OPEN Accessories drawer (y = 55% from Accessories viewpoint) -> must still open Accessories drawer!
+    await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.55);
+    await page.waitForSelector('#panel:not([hidden])', { timeout: 20000 });
+    assert.equal(await page.locator('#panel-title').textContent(), 'Accessories drawer');
+    // Click upper Style area above the open drawer (y = 20%) -> must open Ask the stylist!
+    await page.keyboard.press('Escape');
+    await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.20);
+    await page.waitForSelector('#panel:not([hidden])', { timeout: 20000 });
+    assert.equal(await page.locator('#panel-title').textContent(), 'Ask the stylist');
+    await page.keyboard.press('Escape');
+    // Visit Suits, close panel, and click 3D Suits cupboard -> opens The suit rail
+    await page.click('#jump .chip >> text=Suits');
+    await page.waitForSelector('#panel:not([hidden])', { timeout: 20000 });
+    await page.keyboard.press('Escape');
+    await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
+    await page.waitForSelector('#panel:not([hidden])', { timeout: 20000 });
+    assert.equal(await page.locator('#panel-title').textContent(), 'The suit rail');
+    await page.keyboard.press('Escape');
+  });
+  await step('drag-to-look, keyboard movement, joystick, and nearby Open button work without accidental clicks', async () => {
+    const box = await page.locator('#stage canvas').boundingBox();
+    // Drag-to-look across the canvas (> 30px) must NOT open any panel
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.5 + 60, box.y + box.height * 0.5, { steps: 5 });
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    assert.equal(await page.locator('#panel').isHidden(), true, 'drag-to-look opened a panel');
+
+    // Touch joystick moves knob and resets on release
+    const joyVisible = await page.locator('#joy').isVisible();
+    assert.equal(joyVisible, true);
+    const jbox = await page.locator('#joy').boundingBox();
+    await page.evaluate(({ x, y }) => {
+      const el = document.getElementById('joy');
+      el.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 9, clientX: x, clientY: y, bubbles: true }));
+      el.dispatchEvent(new PointerEvent('pointermove', { pointerId: 9, clientX: x + 25, clientY: y - 20, bubbles: true }));
+    }, { x: jbox.x + jbox.width / 2, y: jbox.y + jbox.height / 2 });
+    const knobMoved = await page.evaluate(() => document.getElementById('knob').style.transform);
+    assert.match(knobMoved, /^translate\(25px,\s*-20px\)$/);
+    await page.evaluate(() => {
+      const el = document.getElementById('joy');
+      el.dispatchEvent(new PointerEvent('pointerup', { pointerId: 9, bubbles: true }));
+    });
+    const knobReset = await page.evaluate(() => document.getElementById('knob').style.transform);
+    assert.match(knobReset, /^translate\(0(px)?,\s*0(px)?\)$/);
+
+    // Nearby #act button (we are near Suits from previous step) opens panel and restores focus to #act on close
+    await page.waitForSelector('#act:not([hidden])', { timeout: 5000 });
+    await page.locator('#act').focus();
+    await page.locator('#act').click();
+    await page.waitForSelector('#panel:not([hidden])', { timeout: 20000 });
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#panel', { state: 'hidden', timeout: 5000 });
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'act');
+
+    // Keyboard movement (WASD / Arrow keys) executes cleanly without errors
+    await page.keyboard.down('KeyW');
+    await page.waitForTimeout(150);
+    await page.keyboard.up('KeyW');
+    await page.keyboard.down('ArrowDown');
+    await page.waitForTimeout(150);
+    await page.keyboard.up('ArrowDown');
+  });
+  await step('dialog traps keyboard focus and ignores hidden details content', async () => {
+    await page.click('#jump .chip >> text=Iron');
+    await page.waitForSelector('#panel:not([hidden])', { timeout: 20000 });
+    // Tab 25 times forward and 5 times backward; focus must stay inside #panel and skip closed details buttons
+    for (let i = 0; i < 25; i++) {
+      await page.keyboard.press('Tab');
+      const state = await page.evaluate(() => ({
+        inPanel: document.getElementById('panel').contains(document.activeElement),
+        text: document.activeElement?.textContent?.trim() || ''
+      }));
+      assert.equal(state.inPanel, true, 'focus escaped modal on Tab #' + i);
+      assert.notEqual(state.text, 'Leather belt', 'hidden details button received focus');
+    }
+    // Open More items <details> and verify Leather belt becomes focusable
+    await page.locator('summary >> text=More items').click();
+    let sawLeather = false;
+    for (let i = 0; i < 25; i++) {
+      await page.keyboard.press('Tab');
+      if (await page.evaluate(() => document.activeElement?.textContent?.trim() === 'Leather belt')) { sawLeather = true; break; }
+    }
+    assert.equal(sawLeather, true, 'opened details item should be reachable via Tab');
+    for (let i = 0; i < 5; i++) {
+      await page.keyboard.press('Shift+Tab');
+      assert.equal(await page.evaluate(() => document.getElementById('panel').contains(document.activeElement)), true);
+    }
+    await page.keyboard.press('Escape');
+  });
+  await step('tabs support ARIA roles, roving tabindex, and Left/Right/Home/End keys', async () => {
+    await page.click('#jump .chip >> text=Iron');
+    await page.waitForSelector('#panel:not([hidden])', { timeout: 20000 });
+    const firstTab = page.locator('[role=tab]').first();
+    await firstTab.focus();
+    const checkTabs = async (expectedLabel) => {
+      const info = await page.evaluate(() => [...document.querySelectorAll('[role=tab]')].map((b) => ({
+        label: b.textContent.trim(),
+        selected: b.getAttribute('aria-selected'),
+        tabindex: b.getAttribute('tabindex'),
+        controls: b.getAttribute('aria-controls'),
+        focused: document.activeElement === b
+      })));
+      const tp = await page.evaluate(() => {
+        const p = document.querySelector('[role=tabpanel]');
+        return p ? { id: p.id, labelledby: p.getAttribute('aria-labelledby') } : null;
+      });
+      assert.ok(tp && tp.id && tp.labelledby);
+      const active = info.filter((t) => t.selected === 'true');
+      assert.equal(active.length, 1);
+      assert.equal(active[0].label, expectedLabel);
+      assert.equal(active[0].tabindex, '0');
+      assert.equal(active[0].focused, true);
+      assert.equal(active[0].controls, tp.id);
+      for (const t of info.filter((x) => x.label !== expectedLabel)) {
+        assert.equal(t.selected, 'false');
+        assert.equal(t.tabindex, '-1');
+      }
+    };
+    await checkTabs('Iron guide');
+    await page.keyboard.press('ArrowRight');
+    await checkTabs('Reviews');
+    // Tab from active Reviews tab moves straight to tabpanel, skipping inactive tabs
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('role')), 'tabpanel');
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Reviews');
+    await page.keyboard.press('End');
+    await checkTabs('Privacy');
+    await page.keyboard.press('ArrowRight');
+    await checkTabs('Iron guide');
+    await page.keyboard.press('ArrowLeft');
+    await checkTabs('Privacy');
+    await page.keyboard.press('Home');
+    await checkTabs('Iron guide');
+    await page.keyboard.press('Escape');
+  });
+  await step('all interactive touch targets meet 44x44 minimum on 390x780 mobile', async () => {
+    const checkMinSize = async (selector) => {
+      const bad = await page.evaluate((sel) => {
+        return [...document.querySelectorAll(sel)]
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && (r.width < 43.5 || r.height < 43.5);
+          })
+          .map((el) => ({ text: el.textContent.trim().slice(0, 30), cls: el.className, w: el.getBoundingClientRect().width, h: el.getBoundingClientRect().height }));
+      }, selector);
+      assert.deepEqual(bad, [], 'undersized targets for ' + selector + ': ' + JSON.stringify(bad));
+    };
+    await checkMinSize('#jump .chip, #hud a, #hud button');
+    await page.click('#jump .chip >> text=Suits');
+    await page.waitForSelector('#panel:not([hidden])', { timeout: 20000 });
+    await checkMinSize('#panel button, #panel a');
+    await page.locator('#panel-body .card').first().click();
+    await checkMinSize('#panel button, #panel a');
+    await page.keyboard.press('Escape');
+    await page.click('#jump .chip >> text=Saved looks');
+    await page.waitForSelector('article.saved', { timeout: 10000 });
+    await checkMinSize('#panel button, #panel a');
+    await page.keyboard.press('Escape');
+    await page.click('#jump .chip >> text=Iron');
+    await page.waitForSelector('#panel:not([hidden])', { timeout: 20000 });
+    await checkMinSize('#panel button, #panel summary, #panel a');
+    await page.keyboard.press('Escape');
+    await page.click('#jump .chip >> text=Window');
+    await page.waitForSelector('#panel:not([hidden])', { timeout: 20000 });
+    await checkMinSize('#panel button, #panel a');
+    await page.keyboard.press('Escape');
+  });
+  await step('corrupted localStorage and XSS payloads cannot inject markup or crash panels', async () => {
+    await page.evaluate(() => {
+      window.__xss = false;
+      localStorage.setItem('gw_walk_looks', JSON.stringify([
+        null,
+        'corrupt',
+        { id: 'bad1', suit: { outfitId: 'does-not-exist', pieces: [{ slot: 'toString', id: 'x' }] } },
+        { id: 'xss1', savedAt: 'bad-date', message: '<img src=x onerror="window.__xss=true">',
+          alternative: { title: '<script>window.__xss=true</script>', reason: '<b>test</b>', pieces: [{ slot: 'shoes', id: 'tie-black', name: 'Bad slot' }, { slot: 'shirt', name: '<i>Plain Shirt</i>' }] } }
+      ]));
+      localStorage.setItem('gw_reviews', JSON.stringify([null, { name: '<img src=x onerror="window.__xss=true">', stars: 99, text: '<b>Nice</b>' }]));
+    });
+    await page.click('#jump .chip >> text=Saved looks');
+    await page.waitForSelector('article.saved', { timeout: 10000 });
+    assert.equal(await page.locator('article.saved').count(), 1);
+    assert.equal(await page.evaluate(() => window.__xss), false);
+    await page.keyboard.press('Escape');
+    await page.click('#jump .chip >> text=Iron');
+    await page.waitForSelector('#panel:not([hidden])', { timeout: 20000 });
+    await page.click('button[role=tab] >> text=Reviews');
+    assert.match(await page.locator('.tabview .lead').first().textContent(), /5\.0 \/ 5 from 1 review/);
+    assert.equal(await page.evaluate(() => window.__xss), false);
+    await page.keyboard.press('Escape');
+  });
+  await step('WebGL context loss pauses rendering, shows fallback cleanly, and restores without duplicate loops', async () => {
+    const lost = await page.evaluate(() => {
+      const c = document.querySelector('#stage canvas');
+      const gl = c.getContext('webgl2') || c.getContext('webgl');
+      const ext = gl && gl.getExtension('WEBGL_lose_context');
+      if (!ext) return false;
+      window.__ctxExt = ext;
+      window.__rafCalls = 0;
+      const origRaf = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (cb) => { window.__rafCalls++; return origRaf(cb); };
+      ext.loseContext();
+      return true;
+    });
+    if (lost) {
+      await page.waitForSelector('#fallback', { state: 'visible', timeout: 10000 });
+      assert.match(await page.locator('#fallback-msg').textContent(), /interrupted/i);
+      // visibilitychange while context is lost must NOT restart rendering or hide fallback
+      await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
+      const countAtLoss = await page.evaluate(() => window.__rafCalls);
+      await page.waitForTimeout(300);
+      const countWhileLost = await page.evaluate(() => window.__rafCalls);
+      assert.ok(countWhileLost - countAtLoss <= 1, 'rendering loop continued after WebGL context loss');
+      assert.equal(await page.locator('#fallback').isVisible(), true);
+      await page.evaluate(() => {
+        window.__rafCalls = 0;
+        window.__ctxExt.restoreContext();
+      });
+      await page.waitForSelector('#fallback', { state: 'hidden', timeout: 10000 });
+      await page.waitForSelector('#hud', { state: 'visible', timeout: 10000 });
+      await page.waitForTimeout(400);
+      const rafAfterRestore = await page.evaluate(() => window.__rafCalls);
+      assert.ok(rafAfterRestore >= 1 && rafAfterRestore <= 35, 'unexpected animation loop rate after restore: ' + rafAfterRestore);
+    }
   });
   await step('no JavaScript errors in the console during the whole walk', async () => { assert.deepEqual(errors, []); });
   await page.context().close();
+}
+
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: false, isMobile: false });
+  const page = await ctx.newPage(); const errors = [];
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
+  await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', (r) => r.fulfill({ path: threeFile, contentType: 'text/javascript' }));
+  await page.goto(`${base}/walk/index.html?force=1`);
+  await step('desktop viewport (1280x800) loads cleanly and opens the door', async () => {
+    await page.waitForSelector('#open-door', { state: 'visible', timeout: 30000 });
+    await page.click('#open-door');
+    await page.waitForSelector('#hud', { state: 'visible', timeout: 60000 });
+    assert.deepEqual(errors, []);
+  });
+  await ctx.close();
+}
+
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  await page.route('https://cdn.jsdelivr.net/**', (r) => r.abort());
+  await page.goto(`${base}/walk/index.html?force=1`);
+  await step('CDN / Three.js load failure shows fallback instead of infinite loading', async () => {
+    await page.waitForSelector('#fallback', { state: 'visible', timeout: 10000 });
+    assert.equal(await page.locator('#loading').isHidden(), true);
+    assert.equal(await page.locator('#fallback a[href="../"]').first().isVisible(), true);
+  });
+  await ctx.close();
 }
 
 {
