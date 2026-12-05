@@ -122,6 +122,166 @@ export function createWorld(host, outfits, opts = {}) {
   box(back, 2.8, 0.06, 0.08, 0, 2.6, -13.92, wood); box(back, 0.05, 1.6, 0.06, 0, 1.8, -13.92, wood); box(back, 2.8, 0.05, 0.06, 0, 1.8, -13.92, wood);
   box(back, 3.2, 0.06, 0.3, 0, 0.98, -13.8, woodDark);
   const wl = new THREE.PointLight(0xffb27a, 6, 7, 1.6); wl.position.set(0, 2, -12.6); scene.add(wl);
+  
+  // ---------- PREMIUM BOUTIQUE DETAILS ----------
+
+  const carpetMat = mat(0x481923, { roughness: 1 });
+  const carpetGold = mat(0xc9a24d, {
+    metalness: 0.65,
+    roughness: 0.4
+  });
+
+  // ---------- CENTRAL CARPET RUNNER ----------
+  const runner = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.25, 11.8),
+    carpetMat
+  );
+  runner.rotation.x = -Math.PI / 2;
+  runner.position.set(0, 0.018, -7.1);
+  scene.add(runner);
+
+  // Carpet borders
+  box(scene, 0.025, 0.012, 11.8, -1.09, 0.027, -7.1, carpetGold);
+  box(scene, 0.025, 0.012, 11.8, 1.09, 0.027, -7.1, carpetGold);
+
+  // ---------- ENTRANCE WELCOME MAT ----------
+  const welcomeMat = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.2, 0.85),
+    mat(0x302019, { roughness: 1 })
+  );
+
+  welcomeMat.rotation.x = -Math.PI / 2;
+  welcomeMat.position.set(0, 0.025, -0.65);
+  scene.add(welcomeMat);
+
+  const welcomeText = textPlane('WELCOME', 1.5, 0.32, {
+    size: 58,
+    color: '#e8d9b8'
+  });
+
+  welcomeText.rotation.x = -Math.PI / 2;
+  welcomeText.position.set(0, 0.032, -0.65);
+  scene.add(welcomeText);
+
+  // Gold welcome mat border
+  box(scene, 2.2, 0.014, 0.025, 0, 0.03, -0.23, carpetGold);
+  box(scene, 2.2, 0.014, 0.025, 0, 0.03, -1.07, carpetGold);
+  box(scene, 0.025, 0.014, 0.85, -1.09, 0.03, -0.65, carpetGold);
+  box(scene, 0.025, 0.014, 0.85, 1.09, 0.03, -0.65, carpetGold);
+
+  // ---------- CEILING ARCHITECTURAL TRIM ----------
+  const ceilingTrim = mat(0x60412b, { roughness: 0.75 });
+
+  // Long side trims
+  box(scene, 0.08, 0.07, 13.8, -3.84, 3.48, -7, ceilingTrim);
+  box(scene, 0.08, 0.07, 13.8, 3.84, 3.48, -7, ceilingTrim);
+
+  // Decorative ceiling beams
+  for (const z of [-2.2, -5.5, -8.8, -12.1]) {
+    box(scene, 7.65, 0.075, 0.11, 0, 3.48, z, woodDark);
+
+    // Gold centre detail
+    box(scene, 0.035, 0.012, 0.11, 0, 3.435, z, carpetGold);
+  }
+
+  // ---------- WINDOW CURTAINS ----------
+  const curtainMat = mat(0x451c26, { roughness: 0.95 });
+  const curtainFold = mat(0x602733, { roughness: 0.95 });
+
+  // Curtain panels
+  box(scene, 0.38, 1.65, 0.09, -1.19, 1.85, -13.79, curtainMat);
+  box(scene, 0.38, 1.65, 0.09, 1.19, 1.85, -13.79, curtainMat);
+
+  // Decorative folds
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      box(
+        scene,
+        0.035,
+        1.55,
+        0.018,
+        side * (1.08 + i * 0.105),
+        1.85,
+        -13.735,
+        curtainFold
+      );
+    }
+  }
+
+  // Curtain rail and finials
+  box(scene, 3.05, 0.055, 0.055, 0, 2.72, -13.70, carpetGold);
+
+  for (const x of [-1.57, 1.57]) {
+    const finial = new THREE.Mesh(
+      new THREE.SphereGeometry(0.065, 10, 8),
+      carpetGold
+    );
+    finial.position.set(x, 2.72, -13.70);
+    scene.add(finial);
+  }
+
+  // ---------- DECORATIVE WALL SCONCES ----------
+  const sconceMetal = mat(0xc9a24d, {
+    metalness: 0.8,
+    roughness: 0.3
+  });
+
+  const sconceGlow = mat(0xffd9a0, {
+    emissive: 0xffb45a,
+    emissiveIntensity: 0.35,
+    roughness: 0.6
+  });
+
+  for (const side of [-1, 1]) {
+    for (const z of [-3.7, -10.5]) {
+      // Wall mounting plate
+      box(
+        scene,
+        0.07,
+        0.32,
+        0.22,
+        side * 3.91,
+        2.25,
+        z,
+        sconceMetal
+      );
+
+      // Decorative lamp body
+      box(
+        scene,
+        0.13,
+        0.16,
+        0.16,
+        side * 3.82,
+        2.25,
+        z,
+        sconceGlow
+      );
+
+      // Small gold cap
+      box(
+        scene,
+        0.10,
+        0.035,
+        0.18,
+        side * 3.82,
+        2.36,
+        z,
+        sconceMetal
+      );
+    }
+  }
+
+  // ---------- GOLD FLOOR ACCENTS ----------
+  const floorAccent = mat(0x8a6338, {
+    metalness: 0.45,
+    roughness: 0.55
+  });
+
+  // Subtle decorative floor strips
+  for (const z of [-3.2, -11.8]) {
+    box(scene, 2.7, 0.012, 0.025, 0, 0.018, z, floorAccent);
+  }
 
     // cupboards (built facing +z, then turned to face the room)
   const cupboards = {};
@@ -142,8 +302,7 @@ export function createWorld(host, outfits, opts = {}) {
     const lb = textPlane(label, 2.2, 0.5, { size: 64 }); lb.position.set(0, 3.25, 0.5); g.add(lb);
     g.position.set(side * 3.5, 0, z); g.rotation.y = -side * Math.PI / 2;
     scene.add(g);
-    cupboards[id] = { open: false, set(open) {
-      if (this.open === open) return; this.open = open;
+      cupboards[id] = { group: g, open: false, set(open) {      if (this.open === open) return; this.open = open;
       const a0l = dl.rotation.y, a0r = dr.rotation.y, a1l = open ? -1.75 : 0, a1r = open ? 1.75 : 0;
       tween(0.7, (k) => { dl.rotation.y = a0l + (a1l - a0l) * k; dr.rotation.y = a0r + (a1r - a0r) * k; });
     } };
@@ -152,32 +311,544 @@ export function createWorld(host, outfits, opts = {}) {
       box(drawer, 2.2, 0.4, 0.05, 0, 0, 0.5, wood); box(drawer, 0.6, 0.04, 0.05, 0, 0, 0.55, brass);
       box(drawer, 2.1, 0.04, 0.9, 0, -0.16, 0.05, woodDark);
       box(drawer, 0.04, 0.2, 0.9, -1.03, -0.06, 0.05, woodDark); box(drawer, 0.04, 0.2, 0.9, 1.03, -0.06, 0.05, woodDark); box(drawer, 2.1, 0.2, 0.04, 0, -0.06, -0.4, woodDark);
-      const cols = [0xc9a24d, 0x1f2a44, 0x6b1a1a, 0x24150f, 0x3a5a40, 0x8a6a3a, 0xd8c9a8, 0x2a2a2a];
-      for (let i = 0; i < 8; i++) box(drawer, 0.18, 0.08, 0.42, -0.9 + i * 0.26, -0.1, 0.0 + (i % 2) * 0.12, mat(cols[i]));
-      cupboards[opts.drawer] = { open: false, set(open) {
+
+// ---------- PREMIUM ACCESSORIES DISPLAY ----------
+
+const gold = mat(0xc9a24d, {
+  metalness: 0.8,
+  roughness: 0.3
+});
+
+const leather = mat(0x24150f, { roughness: 0.65 });
+const burgundy = mat(0x6b1a1a, { roughness: 0.8 });
+const navy = mat(0x1f2a44, { roughness: 0.8 });
+const cream = mat(0xe8dcc0, { roughness: 0.9 });
+const silver = mat(0xb9bcc4, {
+  metalness: 0.85,
+  roughness: 0.25
+});
+
+// Display base trays
+box(drawer, 0.43, 0.025, 0.62, -0.68, -0.115, 0.05, wood);
+box(drawer, 0.43, 0.025, 0.62, -0.18, -0.115, 0.05, wood);
+box(drawer, 0.43, 0.025, 0.62, 0.32, -0.115, 0.05, wood);
+box(drawer, 0.43, 0.025, 0.62, 0.78, -0.115, 0.05, wood);
+
+// Gold tray borders
+for (const x of [-0.68, -0.18, 0.32, 0.78]) {
+  box(drawer, 0.43, 0.018, 0.018, x, -0.09, -0.26, gold);
+}
+
+// WATCH DISPLAY
+const watch = new THREE.Group();
+watch.position.set(-0.68, -0.065, 0.03);
+drawer.add(watch);
+
+// Watch straps
+box(watch, 0.10, 0.025, 0.24, 0, 0, 0, leather);
+
+// Watch face
+const watchFace = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.105, 0.105, 0.035, 20),
+  gold
+);
+watchFace.rotation.x = Math.PI / 2;
+watchFace.position.z = 0.14;
+watch.add(watchFace);
+
+// Watch dial
+const dial = new THREE.Mesh(
+  new THREE.CircleGeometry(0.082, 20),
+  cream
+);
+dial.position.z = 0.162;
+watch.add(dial);
+
+// Watch hands
+box(watch, 0.012, 0.07, 0.008, 0, 0.025, 0.17, leather);
+box(watch, 0.055, 0.012, 0.008, 0.02, 0, 0.17, leather);
+
+// BELT DISPLAY
+const belt = new THREE.Mesh(
+  new THREE.TorusGeometry(0.145, 0.018, 6, 28),
+  leather
+);
+belt.rotation.x = Math.PI / 2;
+belt.position.set(-0.18, -0.065, 0.03);
+drawer.add(belt);
+
+// Belt buckle
+box(drawer, 0.09, 0.09, 0.025, -0.18, -0.065, 0.20, gold);
+box(drawer, 0.045, 0.045, 0.03, -0.18, -0.065, 0.215, leather);
+
+// TIE DISPLAY
+const tieColors = [burgundy, navy, cream];
+
+tieColors.forEach((color, i) => {
+  const tie = new THREE.Group();
+  tie.position.set(0.32, -0.065, -0.08 + i * 0.14);
+  tie.rotation.z = -0.12;
+  drawer.add(tie);
+
+  // Folded tie
+  box(tie, 0.22, 0.035, 0.055, 0, 0, 0, color);
+  box(tie, 0.08, 0.045, 0.065, -0.08, 0, 0, color);
+});
+
+// SHOES DISPLAY
+function createMiniShoe(x, z, rotation, material) {
+  const shoe = new THREE.Group();
+  shoe.position.set(x, -0.055, z);
+  shoe.rotation.y = rotation;
+  drawer.add(shoe);
+
+  const sole = new THREE.Mesh(
+    new THREE.BoxGeometry(0.16, 0.025, 0.34),
+    leather
+  );
+  shoe.add(sole);
+
+  const upper = new THREE.Mesh(
+    new THREE.SphereGeometry(0.09, 12, 8),
+    material
+  );
+  upper.scale.set(0.85, 0.65, 1.65);
+  upper.position.set(0, 0.045, 0);
+  shoe.add(upper);
+
+  box(shoe, 0.09, 0.012, 0.08, 0, 0.09, -0.035, material);
+}
+
+createMiniShoe(0.72, -0.09, 0.1, leather);
+createMiniShoe(0.85, 0.15, -0.1, navy);
+
+// CUFFLINKS
+for (let i = 0; i < 3; i++) {
+  const cufflink = new THREE.Mesh(
+    new THREE.SphereGeometry(0.035, 8, 8),
+    silver
+  );
+  cufflink.position.set(
+    -0.70 + i * 0.10,
+    -0.045,
+    0.28
+  );
+  drawer.add(cufflink);
+}
+
+// Decorative gold details
+for (let i = 0; i < 4; i++) {
+  const stud = new THREE.Mesh(
+    new THREE.SphereGeometry(0.018, 8, 6),
+    gold
+  );
+  stud.position.set(
+    -0.88 + i * 0.12,
+    -0.055,
+    0.31
+  );
+  drawer.add(stud);
+}
+
+      cupboards[opts.drawer] = { group: g, open: false, set(open) {
         if (this.open === open) return; this.open = open;
         const z0 = drawer.position.z, z1 = open ? 0.55 : 0;
         tween(0.6, (k) => { drawer.position.z = z0 + (z1 - z0) * k; });
       } };
     }
   }
+  
   makeCupboard('suits', -1, -4, (g) => {
-    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.2, 8), brass); rail.rotation.z = Math.PI / 2; rail.position.set(0, 2.45, 0); g.add(rail);
+    const rail = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.02, 0.02, 2.2, 8),
+      brass
+    );
+    rail.rotation.z = Math.PI / 2;
+    rail.position.set(0, 2.45, 0);
+    g.add(rail);
+
+    // Shared geometry keeps the 15 suits lightweight.
+    const jacketShape = new THREE.Shape();
+    jacketShape.moveTo(-0.055, 0.36);
+    jacketShape.lineTo(-0.10, 0.30);
+    jacketShape.lineTo(-0.075, 0.08);
+    jacketShape.lineTo(-0.09, 0.02);
+    jacketShape.lineTo(-0.07, -0.40);
+    jacketShape.lineTo(0.07, -0.40);
+    jacketShape.lineTo(0.07, 0.02);
+    jacketShape.lineTo(0.09, 0.02);
+    jacketShape.lineTo(0.075, 0.08);
+    jacketShape.lineTo(0.10, 0.30);
+    jacketShape.lineTo(0.055, 0.36);
+    jacketShape.closePath();
+
+    const jacketGeo = new THREE.ExtrudeGeometry(jacketShape, {
+      depth: 0.065,
+      bevelEnabled: true,
+      bevelSegments: 1,
+      steps: 1,
+      bevelSize: 0.006,
+      bevelThickness: 0.006
+    });
+
+    const shirtShape = new THREE.Shape();
+    shirtShape.moveTo(-0.023, 0.32);
+    shirtShape.lineTo(0, 0.23);
+    shirtShape.lineTo(0.023, 0.32);
+    shirtShape.lineTo(0, 0.12);
+    shirtShape.closePath();
+    const shirtGeo = new THREE.ShapeGeometry(shirtShape);
+
+    const leftLapelShape = new THREE.Shape();
+    leftLapelShape.moveTo(-0.052, 0.35);
+    leftLapelShape.lineTo(-0.012, 0.22);
+    leftLapelShape.lineTo(-0.038, 0.04);
+    leftLapelShape.lineTo(-0.065, 0.27);
+    leftLapelShape.closePath();
+
+    const rightLapelShape = new THREE.Shape();
+    rightLapelShape.moveTo(0.052, 0.35);
+    rightLapelShape.lineTo(0.012, 0.22);
+    rightLapelShape.lineTo(0.038, 0.04);
+    rightLapelShape.lineTo(0.065, 0.27);
+    rightLapelShape.closePath();
+
+    const leftLapelGeo = new THREE.ShapeGeometry(leftLapelShape);
+    const rightLapelGeo = new THREE.ShapeGeometry(rightLapelShape);
+    const buttonGeo = new THREE.SphereGeometry(0.009, 6, 6);
+
+    const hangerGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, 0.61, 0),
+      new THREE.Vector3(0, 0.52, 0),
+      new THREE.Vector3(-0.065, 0.40, 0),
+      new THREE.Vector3(0, 0.35, 0),
+      new THREE.Vector3(0.065, 0.40, 0),
+      new THREE.Vector3(0, 0.52, 0)
+    ]);
+
+    const shirtMat = mat(0xf1e7d6, { roughness: 0.9 });
+    const hangerMat = new THREE.LineBasicMaterial({ color: 0xc9a24d });
+    const buttonMat = mat(0xc9a24d, {
+      metalness: 0.7,
+      roughness: 0.35
+    });
+
     const n = 15;
+
     for (let i = 0; i < n; i++) {
-      const c = outfits && outfits[i] && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(outfits[i].swatch || '') ? new THREE.Color(outfits[i].swatch) : new THREE.Color(fallbackColors[i % 15]);
-      const x = -1.02 + i * (2.04 / (n - 1));
-      const jacket = box(g, 0.1, 0.95, 0.4, x, 1.85, 0, mat(c)); jacket.rotation.y = 0.18;
-      box(g, 0.02, 0.1, 0.02, x, 2.38, 0, brass);
+      const color =
+        outfits && outfits[i] &&
+        /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(outfits[i].swatch || '')
+          ? new THREE.Color(outfits[i].swatch)
+          : new THREE.Color(fallbackColors[i % 15]);
+
+      const suit = new THREE.Group();
+      suit.position.set(-1.02 + i * (2.04 / (n - 1)), 1.82, 0.02);
+      suit.rotation.y = (i % 2 ? -1 : 1) * 0.04;
+      g.add(suit);
+
+      const jacketMat = mat(color, { roughness: 0.88 });
+      const lapelMat = mat(color.clone().multiplyScalar(0.72));
+      const shirtFrontMat = shirtMat.clone();
+
+      const body = new THREE.Mesh(jacketGeo, jacketMat);
+      suit.add(body);
+
+      const shirt = new THREE.Mesh(shirtGeo, shirtFrontMat);
+      shirt.position.z = 0.071;
+      suit.add(shirt);
+
+      const leftLapel = new THREE.Mesh(leftLapelGeo, lapelMat);
+      leftLapel.position.z = 0.074;
+      suit.add(leftLapel);
+
+      const rightLapel = new THREE.Mesh(rightLapelGeo, lapelMat);
+      rightLapel.position.z = 0.074;
+      suit.add(rightLapel);
+
+      for (let b = 0; b < 2; b++) {
+        const button = new THREE.Mesh(buttonGeo, buttonMat);
+        button.position.set(0, 0.00 - b * 0.12, 0.085);
+        suit.add(button);
+      }
+
+      const hanger = new THREE.Line(hangerGeo, hangerMat);
+      suit.add(hanger);
     }
   }, 'SUITS');
-  makeCupboard('style', 1, -4, (g) => {
-    box(g, 1.5, 2.3, 0.03, 0, 1.45, -0.42, mat(0xaec3cf, { metalness: 0.9, roughness: 0.08 }));
-    box(g, 1.6, 0.06, 0.05, 0, 2.62, -0.4, brass); box(g, 1.6, 0.06, 0.05, 0, 0.28, -0.4, brass);
-    const form = mat(0x6b1a1a); const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.9, 16), form); torso.position.set(0, 1.35, 0.05); g.add(torso);
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.15, 12), form); neck.position.set(0, 1.88, 0.05); g.add(neck);
-    box(g, 0.05, 1.0, 0.05, 0, 0.55, 0.05, brass);
-  }, 'STYLE', { drawer: 'accessories' });
+
+  
+makeCupboard('style', 1, -4, (g) => {
+  // ---------- MIRROR ----------
+  const mirrorFrame = mat(0xc9a24d, {
+    metalness: 0.75,
+    roughness: 0.3
+  });
+
+  const mirrorGlass = mat(0x8299a5, {
+    metalness: 0.85,
+    roughness: 0.16
+  });
+
+  // Mirror backing and glass
+  box(g, 1.02, 2.3, 0.05, -0.55, 1.48, -0.40, woodDark);
+  box(g, 0.91, 2.18, 0.025, -0.55, 1.48, -0.365, mirrorGlass);
+
+  // Gold mirror frame
+  box(g, 1.05, 0.055, 0.06, -0.55, 2.62, -0.35, mirrorFrame);
+  box(g, 1.05, 0.055, 0.06, -0.55, 0.34, -0.35, mirrorFrame);
+  box(g, 0.055, 2.25, 0.06, -1.05, 1.48, -0.35, mirrorFrame);
+  box(g, 0.055, 2.25, 0.06, -0.05, 1.48, -0.35, mirrorFrame);
+
+  // Small decorative mirror details
+  const mirrorLight = mat(0xe8d9b8, {
+    metalness: 0.5,
+    roughness: 0.3
+  });
+
+  box(g, 0.08, 0.08, 0.025, -0.55, 2.69, -0.34, mirrorLight);
+  box(g, 0.08, 0.08, 0.025, -0.55, 0.27, -0.34, mirrorLight);
+
+  // ---------- MANNEQUIN ----------
+  const mannequin = new THREE.Group();
+  mannequin.position.set(0.48, 0, 0.08);
+  g.add(mannequin);
+
+  const bodyMat = mat(0x6b1a1a, { roughness: 0.85 });
+  const jacketMat = mat(0x292a32, { roughness: 0.9 });
+  const lapelMat = mat(0x17181d, { roughness: 0.85 });
+  const shirtMat = mat(0xf1e7d6, { roughness: 0.9 });
+  const tieMat = mat(0x8a2432, { roughness: 0.75 });
+  const trouserMat = mat(0x252630, { roughness: 0.9 });
+  const shoeMat = mat(0x21150f, { roughness: 0.45 });
+  const skinMat = mat(0xc49a78, { roughness: 0.95 });
+
+  // Helper for mannequin arms and legs
+  function limb(start, end, radius, material) {
+    const a = new THREE.Vector3(...start);
+    const b = new THREE.Vector3(...end);
+    const direction = new THREE.Vector3().subVectors(b, a);
+    const length = direction.length();
+
+    const mesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(radius * 0.82, radius, length, 10),
+      material
+    );
+
+    mesh.position.copy(a).add(b).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(
+      new THREE.Vector3(0, 1, 0),
+      direction.normalize()
+    );
+
+    mannequin.add(mesh);
+    return mesh;
+  }
+
+  // Neck
+  const neck = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.065, 0.08, 0.17, 12),
+    skinMat
+  );
+  neck.position.set(0, 2.08, 0);
+  mannequin.add(neck);
+
+  // Head
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.145, 16, 12),
+    skinMat
+  );
+  head.scale.set(0.88, 1.18, 0.9);
+  head.position.set(0, 2.29, 0);
+  mannequin.add(head);
+
+  // Torso
+  const torso = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22, 0.29, 0.82, 16),
+    bodyMat
+  );
+  torso.position.set(0, 1.62, 0);
+  mannequin.add(torso);
+
+  // Shoulders
+  const shoulders = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 16, 12),
+    bodyMat
+  );
+  shoulders.scale.set(0.32, 0.15, 0.15);
+  shoulders.position.set(0, 1.99, 0);
+  mannequin.add(shoulders);
+
+  // ---------- JACKET ----------
+  const jacketShape = new THREE.Shape();
+  jacketShape.moveTo(-0.29, 0.38);
+  jacketShape.lineTo(-0.37, 0.30);
+  jacketShape.lineTo(-0.27, -0.40);
+  jacketShape.lineTo(0.27, -0.40);
+  jacketShape.lineTo(0.37, 0.30);
+  jacketShape.lineTo(0.29, 0.38);
+  jacketShape.lineTo(0.16, 0.42);
+  jacketShape.lineTo(-0.16, 0.42);
+  jacketShape.closePath();
+
+  const jacketGeo = new THREE.ExtrudeGeometry(jacketShape, {
+    depth: 0.12,
+    bevelEnabled: true,
+    bevelSegments: 1,
+    bevelSize: 0.012,
+    bevelThickness: 0.012
+  });
+
+  const jacket = new THREE.Mesh(jacketGeo, jacketMat);
+  jacket.position.set(0, 1.63, 0.075);
+  mannequin.add(jacket);
+
+  // Shirt front
+  const shirtShape = new THREE.Shape();
+  shirtShape.moveTo(-0.11, 0.35);
+  shirtShape.lineTo(0, 0.22);
+  shirtShape.lineTo(0.11, 0.35);
+  shirtShape.lineTo(0.07, -0.25);
+  shirtShape.lineTo(-0.07, -0.25);
+  shirtShape.closePath();
+
+  const shirt = new THREE.Mesh(
+    new THREE.ShapeGeometry(shirtShape),
+    shirtMat
+  );
+  shirt.position.set(0, 1.63, 0.205);
+  mannequin.add(shirt);
+
+  // Lapels
+  const leftLapelShape = new THREE.Shape();
+  leftLapelShape.moveTo(-0.25, 0.38);
+  leftLapelShape.lineTo(-0.04, 0.17);
+  leftLapelShape.lineTo(-0.13, -0.10);
+  leftLapelShape.lineTo(-0.30, 0.25);
+  leftLapelShape.closePath();
+
+  const rightLapelShape = new THREE.Shape();
+  rightLapelShape.moveTo(0.25, 0.38);
+  rightLapelShape.lineTo(0.04, 0.17);
+  rightLapelShape.lineTo(0.13, -0.10);
+  rightLapelShape.lineTo(0.30, 0.25);
+  rightLapelShape.closePath();
+
+  const leftLapel = new THREE.Mesh(
+    new THREE.ShapeGeometry(leftLapelShape),
+    lapelMat
+  );
+  leftLapel.position.set(0, 1.63, 0.22);
+  mannequin.add(leftLapel);
+
+  const rightLapel = new THREE.Mesh(
+    new THREE.ShapeGeometry(rightLapelShape),
+    lapelMat
+  );
+  rightLapel.position.set(0, 1.63, 0.22);
+  mannequin.add(rightLapel);
+
+  // Tie
+  const tieShape = new THREE.Shape();
+  tieShape.moveTo(-0.045, 0.16);
+  tieShape.lineTo(0.045, 0.16);
+  tieShape.lineTo(0.025, -0.27);
+  tieShape.lineTo(0, -0.34);
+  tieShape.lineTo(-0.025, -0.27);
+  tieShape.closePath();
+
+  const tie = new THREE.Mesh(
+    new THREE.ShapeGeometry(tieShape),
+    tieMat
+  );
+  tie.position.set(0, 1.62, 0.225);
+  mannequin.add(tie);
+
+  // Jacket buttons
+  const buttonMat = mat(0xc9a24d, {
+    metalness: 0.7,
+    roughness: 0.35
+  });
+
+  for (let i = 0; i < 3; i++) {
+    const button = new THREE.Mesh(
+      new THREE.SphereGeometry(0.014, 8, 6),
+      buttonMat
+    );
+
+    button.position.set(
+      0.12,
+      1.58 - i * 0.13,
+      0.235
+    );
+
+    mannequin.add(button);
+  }
+
+  // Jacket pocket details
+  box(mannequin, 0.12, 0.018, 0.018, -0.22, 1.64, 0.23, lapelMat);
+  box(mannequin, 0.12, 0.018, 0.018, 0.22, 1.64, 0.23, lapelMat);
+
+  // ---------- ARMS ----------
+  limb([-0.29, 1.96, 0], [-0.38, 1.58, 0.015], 0.085, jacketMat);
+  limb([-0.38, 1.58, 0.015], [-0.35, 1.25, 0.07], 0.065, jacketMat);
+
+  limb([0.29, 1.96, 0], [0.38, 1.58, 0.015], 0.085, jacketMat);
+  limb([0.38, 1.58, 0.015], [0.35, 1.25, 0.07], 0.065, jacketMat);
+
+  // Hands
+  for (const x of [-0.35, 0.35]) {
+    const hand = new THREE.Mesh(
+      new THREE.SphereGeometry(0.065, 10, 8),
+      skinMat
+    );
+    hand.position.set(x, 1.18, 0.07);
+    mannequin.add(hand);
+  }
+
+  // ---------- TROUSERS ----------
+  limb([-0.13, 1.24, 0], [-0.14, 0.57, 0.02], 0.105, trouserMat);
+  limb([0.13, 1.24, 0], [0.14, 0.57, 0.02], 0.105, trouserMat);
+
+  // Shoes
+  for (const x of [-0.14, 0.14]) {
+    const shoe = new THREE.Mesh(
+      new THREE.BoxGeometry(0.19, 0.09, 0.32),
+      shoeMat
+    );
+    shoe.position.set(x, 0.51, 0.09);
+    mannequin.add(shoe);
+  }
+
+  // Mannequin stand
+  const standMat = mat(0xc9a24d, {
+    metalness: 0.8,
+    roughness: 0.3
+  });
+
+  const pole = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.025, 0.035, 0.42, 10),
+    standMat
+  );
+  pole.position.set(0, 0.27, 0);
+  mannequin.add(pole);
+
+  const base = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.23, 0.23, 0.045, 20),
+    woodDark
+  );
+  base.position.set(0, 0.045, 0);
+  mannequin.add(base);
+
+  // ---------- DISPLAY SHELF ----------
+  box(g, 1.95, 0.07, 0.55, 0, 0.16, 0.12, woodDark);
+  box(g, 1.95, 0.035, 0.55, 0, 0.20, 0.12, brass);
+
+  // Decorative gold trim
+  box(g, 0.025, 2.25, 0.025, 1.08, 1.48, -0.35, mirrorFrame);
+  box(g, 0.025, 2.25, 0.025, -1.13, 1.48, -0.35, mirrorFrame);
+
+}, 'STYLE', { drawer: 'accessories' });
 
   // iron on the left wall: the "Iron & Info" station (ironing guide, reviews, FAQ, terms, privacy)
   const ironWall = new THREE.Group();

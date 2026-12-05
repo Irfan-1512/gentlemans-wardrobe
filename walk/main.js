@@ -41,6 +41,80 @@ async function start() {
   try { world = createWorld(host, outfits, { lowPower }); } catch (e) { showFallback('The 3D walk could not start on this device.'); return; }
   world.renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); showFallback('The 3D view was interrupted.'); });
   const controls = createControls({ camera: world.camera, canvas: world.renderer.domElement, joyEl: $('joy'), knobEl: $('knob') });
+    // ---------- direct 3D cupboard clicking ----------
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const canvas = world.renderer.domElement;
+
+  let pointerStart = null;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!inside || controls.state.locked || panels.isOpen()) return;
+
+    pointerStart = {
+      x: e.clientX,
+      y: e.clientY,
+      id: e.pointerId
+    };
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    if (!pointerStart || pointerStart.id !== e.pointerId) return;
+
+    const moved = Math.hypot(
+      e.clientX - pointerStart.x,
+      e.clientY - pointerStart.y
+    );
+
+    pointerStart = null;
+
+    // Ignore mouse/touch dragging used for looking around.
+    if (moved > 8 || !inside || controls.state.locked || panels.isOpen()) return;
+
+    const rect = canvas.getBoundingClientRect();
+
+    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+    raycaster.setFromCamera(pointer, world.camera);
+
+    const targets = [
+      { id: 'suits', group: world.cupboards.suits?.group },
+      { id: 'style', group: world.cupboards.style?.group },
+      { id: 'accessories', group: world.cupboards.accessories?.group }
+    ];
+
+    const groups = targets.filter(t => t.group);
+
+    const hits = raycaster.intersectObjects(
+      groups.map(t => t.group),
+      true
+    );
+
+    if (!hits.length) return;
+
+    let object = hits[0].object;
+    let selected = null;
+
+    while (object && !selected) {
+      selected = groups.find(t => t.group === object);
+      object = object.parent;
+    }
+
+    if (!selected) return;
+
+    // Style and Accessories share a cupboard.
+    // Use the clicked position to distinguish its drawer.
+    const h = HOTSPOTS.find(item => item.id === selected.id);
+    if (!h) return;
+
+    sfx.tap();
+    visit(h);
+  });
+
+  canvas.addEventListener('pointercancel', () => {
+    pointerStart = null;
+  });
   const act = $('act'), hint = $('hint');
   let inside = false, nearby = null;
 
