@@ -1,73 +1,250 @@
-# Gentleman's Wardrobe
+# Gentleman's Wardrobe 👔
 
-An AI men's stylist. Tell it your occasion, budget and colour, and it builds a full outfit from a catalog of 15 suit guides and 63 clothing items, then explains why.
+**An AI-powered men's personal stylist.**
 
-**Live demo:** ADD_YOUR_NETLIFY_LINK
-**Demo video:** ADD_YOUR_VIDEO_LINK
-**Built for:** AI OpenBuild hackathon
+Tell the AI your occasion, budget, and preferred colour. It creates a complete outfit using a catalog of **15 suit guides and 63 clothing items**, along with an explanation of why the combination works.
 
-## Who it is for and the problem
+<p align="center">
+  **Live Demo:** [ADD_YOUR_NETLIFY_LINK](ADD_YOUR_NETLIFY_LINK)  
+  **Demo Video:** [ADD_YOUR_VIDEO_LINK](ADD_YOUR_VIDEO_LINK)
+</p>
 
-Young men who need to dress well for an interview, wedding or date but do not know which suit, shirt, tie or shoes work together or fit their budget. Style advice online is scattered and generic. This site gives one specific outfit for one specific situation.
+**Built for:** AI OpenBuild Hackathon
 
-## Main features
+---
 
-- **Ask the Stylist:** pick an occasion, a budget and a colour. The AI returns one complete outfit and a short reason.
-- **Two outfit types:** a suit look (suit, shirt, tie, pocket square, shoes, belt, watch) or a smart-casual look (shirt, sweater, blazer, pants, shoes, belt, watch, outerwear, accessory).
-- **Suit guides:** 15 suits with filters by occasion and colour, and a full guide for each (shirt, tie, shoes, belt, watch, glasses).
-- **Reviews, terms and privacy pages.**
+## 🎯 Problem Statement
 
-## How the AI is used
+Young men often struggle to choose the right outfit for interviews, weddings, dates, and other occasions.
 
-- **Model:** `openai/gpt-oss-20b`, called through the Groq API from a Netlify serverless function.
-- **Role:** the AI chooses the outfit. It receives the user's occasion, budget and colour, the list of suits that fit the budget, and the catalog of items with their colours and formality. It replies with JSON: the outfit type, a suit id, item ids and a two-sentence reason.
-- **Safety checks in code:** the budget is applied before the AI sees the suits, so it can only pick suits that fit. Every id the AI returns is checked against the catalog and the right slot (a tie cannot be returned as shoes). Invalid pieces are dropped.
-- **Example input:** `{ "occasion": "wedding", "budget": 40000, "colorPref": "any" }`
-- **Example output shape:** `{ "mode": "suit", "outfitId": "black", "reason": "...", "pieces": { "shirt": "shirt-white", "tie": "tie-black", "pocket": "pocket-white", "shoes": "shoes-black-oxford", "belt": "belt-black", "watch": "watch-steel-black" }, "fallback": false }`
+They may not know:
 
-## Tools, models and assets
+- Which suit, shirt, tie, and shoes work well together.
+- Which colours complement each other.
+- How to dress appropriately within their budget.
 
-| What                                   | Used for                                      |
-| -------------------------------------- | --------------------------------------------- |
-| Groq API, `openai/gpt-oss-20b`         | Outfit selection and reasoning                |
-| Netlify (static hosting and Functions) | Hosting and the server-side AI call           |
-| Google Gemini                          | All suit and clothing images are AI-generated |
-| Claude (Anthropic)                     | AI assistance while developing the code       |
-| Plain HTML, CSS and JavaScript         | Front end, no framework                       |
+Most online fashion advice is scattered and generic.
 
-No datasets were used. The catalog (`data/outfits.json`, `data/items.json`) was written by hand for this project.
+**Gentleman's Wardrobe solves this by providing one personalized outfit for one specific occasion.**
 
-## Limitations and failure cases we tested
+## ✨ Features
 
-Tested with simulated AI responses and real catalog data:
+### 1. AI Stylist
 
-- **The AI returns an id that does not exist:** the piece is dropped. If the suit id is wrong, the site falls back to the closest suit from our own guides and says so.
-- **The AI returns invalid or fenced JSON:** fenced JSON is parsed. Unusable output triggers the same fallback.
-- **The AI service is down or the key is missing:** the page shows a friendly "unavailable" message and a link to browse the suits.
-- **Very low budget:** only budget-band suits are offered, so the choice is limited to 2 suits.
+Describe your occasion, budget, and preferred colour. The AI generates a complete outfit with a short explanation.
 
-Known limits:
+### 2. Two Outfit Styles
 
-- Items have no prices, so the budget only affects the suit choice.
-- Outfit quality depends on the model and can occasionally be odd. Colour and formality tags guide it but do not guarantee harmony.
-- Reviews are saved in the visitor's own browser, so other visitors do not see them.
-- The free Groq tier has rate limits.
-- All images are AI-generated, so details such as stitching may not match real products.
+- **Formal:** Suit, shirt, tie, pocket square, shoes, belt, and watch.
+- **Smart Casual:** Shirt, sweater, blazer, pants, shoes, belt, watch, outerwear, and accessories.
 
-## Privacy
+### 3. Suit Guides
 
-Only the occasion, budget band and colour are sent to the AI. No names, emails or photos are collected. The API key is stored as a Netlify environment variable and never appears in the code.
+- 15 different suit styles.
+- Filters by occasion and colour.
+- Detailed recommendations for shirts, ties, shoes, belts, watches, and glasses.
 
-## Run it locally
+### 4. Additional Features
 
-1. Install Node.js and the Netlify CLI: `npm install -g netlify-cli`
-2. Create a file named `.env` containing one line: `GROQ_API_KEY=your_key_here` (a free key from console.groq.com/keys)
-3. Run `netlify dev` and open the address it prints (usually http://localhost:8888)
+- Reviews section.
+- Terms of Use.
+- Privacy Policy.
 
-## Deploy
+## 🤖 How AI Works
 
-Connect the GitHub repo to Netlify, add `GROQ_API_KEY` under Site settings, then Environment variables, and deploy.
+**Model:** `openai/gpt-oss-20b` through the Groq API.
 
-## Team
+The AI stylist works through a Netlify serverless function.
 
-- Irfan, second-year BTech CSE student, ACE Engineering College, Hyderabad
+### Workflow
+
+1. The user provides an occasion, budget, and colour preference.
+2. The application filters suits according to the selected budget.
+3. The AI receives the available suits and clothing catalog, including colour and formality information.
+4. The model selects an outfit and returns structured JSON.
+5. The application validates the returned IDs against the actual catalog.
+6. The final outfit and explanation are displayed to the user.
+
+### Safety and Validation
+
+- Budget filtering happens before the AI receives the available suits.
+- Every returned suit and clothing item ID is validated.
+- Each item must belong to the correct category. For example, a tie cannot be selected as shoes.
+- Invalid clothing items are automatically discarded.
+
+### Example Input
+
+```json
+{
+  "occasion": "wedding",
+  "budget": 40000,
+  "colorPref": "any"
+}
+```
+
+### Example Output
+
+```json
+{
+  "mode": "suit",
+  "outfitId": "black",
+  "reason": "...",
+  "pieces": {
+    "shirt": "shirt-white",
+    "tie": "tie-black",
+    "pocket": "pocket-white",
+    "shoes": "shoes-black-oxford",
+    "belt": "belt-black",
+    "watch": "watch-steel-black"
+  },
+  "fallback": false
+}
+```
+
+## 🛠️ Tech Stack
+
+| Technology                      | Purpose                                 |
+| ------------------------------- | --------------------------------------- |
+| Groq API – `openai/gpt-oss-20b` | AI outfit selection and reasoning       |
+| Netlify                         | Static hosting and serverless functions |
+| Google Gemini                   | AI-generated suit and clothing images   |
+| Claude (Anthropic)              | AI assistance during development        |
+| HTML, CSS, JavaScript           | Frontend development                    |
+
+**Data:** No external datasets were used. The clothing catalog is manually created and maintained in:
+
+- `data/outfits.json`
+- `data/items.json`
+
+## ⚠️ Limitations and Failure Handling
+
+The application was tested using simulated AI responses and real catalog data.
+
+### Tested Failure Cases
+
+| Scenario                      | Expected Behaviour                                       |
+| ----------------------------- | -------------------------------------------------------- |
+| AI returns an invalid item ID | Invalid item is discarded                                |
+| AI returns an invalid suit ID | Application falls back to a suitable suit guide          |
+| AI returns invalid JSON       | Application uses its fallback mechanism                  |
+| AI service is unavailable     | Friendly error message is displayed                      |
+| API key is missing            | AI service returns an unavailable response               |
+| Very low budget               | Only suits within the applicable budget band are offered |
+
+### Known Limitations
+
+- Clothing items do not have individual prices, so the budget currently affects suit selection only.
+- Outfit quality depends on the AI model and may occasionally produce unusual combinations.
+- Colour and formality tags guide outfit selection but cannot guarantee perfect coordination.
+- Reviews are stored in the visitor's browser and are not shared between visitors.
+- The free Groq tier has API rate limits.
+- All clothing images are AI-generated, so small details such as stitching may differ from real products.
+
+## 🔐 Privacy and Security
+
+- Only the occasion, budget band, and colour preference are sent to the AI.
+- Names, email addresses, and photos are not collected by the application.
+- The Groq API key is stored as a Netlify environment variable.
+- The API key is never exposed in frontend code.
+
+## 🚀 Run Locally
+
+### Prerequisites
+
+- Node.js
+- npm
+- Groq API key
+- Netlify CLI
+
+### Installation
+
+**1. Install the Netlify CLI**
+
+```bash
+npm install -g netlify-cli
+```
+
+**2. Configure your environment variable**
+
+Create a `.env` file in the project root:
+
+```env
+GROQ_API_KEY=your_key_here
+```
+
+Get your API key from [Groq Console](https://console.groq.com/keys).
+
+**3. Start the development server**
+
+```bash
+netlify dev
+```
+
+**4. Open the local website**
+
+Usually available at:
+
+```text
+http://localhost:8888
+```
+
+## 🌐 Deployment
+
+The project can be deployed using Netlify.
+
+1. Connect your GitHub repository to Netlify.
+2. Add `GROQ_API_KEY` under Site Settings → Environment Variables.
+3. Save the configuration.
+4. Deploy the website.
+
+## 🧪 Testing
+
+The project includes automated unit tests and browser-based end-to-end tests.
+
+### Run Tests
+
+| Command            | Description                                      |
+| ------------------ | ------------------------------------------------ |
+| `npm test`         | Runs unit tests without requiring a real API key |
+| `npm run test:e2e` | Runs browser-based tests                         |
+| `npm run test:all` | Runs both test suites                            |
+
+### Test Coverage
+
+| Test File               | What It Checks                                                                                                                                                                                                                                                                                                                                           |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| `tests/data.test.js`    | 15 suit guides, clothing catalog, unique IDs, required fields, valid categories, colours, and image file existence.                                                                                                                                                                                                                                      |
+| `tests/stylist.test.js` | Request validation, invalid JSON, catalog validation, incorrect IDs, wrong item categories, off-topic requests, fallback behaviour, follow-ups, API failures, caching, and rate limiting.                                                                                                                                                                |
+| `tests/ironing.test.js` | Ironing guide data: complete item information, care-label heat levels (1, 2, and 3 dots correspond to 110°C, 150°C, and 200°C), delicate fabrics are never assigned high heat, and leather is never ironed.                                                                                                                                              |
+| `tests/walk.e2e.mjs`    | The 3D walk in a headless phone-sized browser: door animation, glide inside, all 15 suits, stylist workflow (validation, two looks, swapping, follow-ups, saving, and starting over), accessories drawer, saved looks (two-tap removal), ironing guide, reviews, FAQ, terms and privacy, window, no console errors, and fallback when 3D is unavailable. |     |
+
+### Continuous Integration
+
+GitHub Actions automatically runs the tests on every push and pull request.
+
+Workflow file:
+
+```text
+.github/workflows/test.yml
+```
+
+### Testing Limitations
+
+The automated tests do not cover:
+
+- Live Groq API responses (mock responses are used).
+- The actual quality of AI-generated style recommendations.
+- Real-phone performance, which was checked manually.
+
+## 👨‍💻 Team
+
+**Irfan**  
+Second-year B.Tech CSE Student  
+ACE Engineering College, Hyderabad
+
+---
+
+<p align="center">
+  **Gentleman's Wardrobe**  
+  *Dress better. Feel confident. Make every occasion count.*
+</p>

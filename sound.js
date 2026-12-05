@@ -21,7 +21,13 @@
 
   var SOUNDS = {
     tap: function () { tone(520, 0, 0.09, 0.05, 'sine', 380); },
-    open: function () { tone(180, 0, 0.9, 0.04, 'sine', 520); tone(360, 0.05, 0.8, 0.02, 'triangle', 900); },
+        open: function () {
+      noise(0.04, 0.12, 6000, 0.07);   // four snips while the scissors cross the screen
+      noise(0.04, 0.12, 6500, 0.21);
+      noise(0.04, 0.12, 6000, 0.35);
+      noise(0.04, 0.12, 6500, 0.49);
+      noise(0.6, 0.06, 1400, 0.55);    // then the cloth opens
+    },
     done: function () { tone(660, 0, 0.12, 0.05); tone(880, 0.1, 0.18, 0.05); }
   };
 

@@ -1,0 +1,11 @@
+{
+  "name": "gentlemans-wardrobe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI men's stylist with a 3D wardrobe walk-through",
+  "scripts": {
+    "test": "node --test tests/data.test.js tests/stylist.test.js tests/ironing.test.js",    "test:e2e": "npm --prefix tests install --no-audit --no-fund && node tests/walk.e2e.mjs",
+    "test:all": "npm test && npm run test:e2e"
+  },
+  "engines": { "node": ">=20" }
+}

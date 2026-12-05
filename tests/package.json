@@ -1,0 +1,9 @@
+{
+  "name": "gentlemans-wardrobe-tests",
+  "private": true,
+  "description": "Dev-only dependencies for the browser test. Kept apart so the Netlify build never installs them.",
+  "devDependencies": {
+    "playwright": "1.49.1",
+    "three": "0.170.0"
+  }
+}

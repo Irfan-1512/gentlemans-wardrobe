@@ -245,3 +245,5 @@ html.vt .page.active{animation:none}
 .swap:active{transform:scale(.97)}
 .swap:focus-visible{outline:2px solid var(--tan);outline-offset:2px}
 .board .tile.swapped{animation-delay:0s}
+/* --- Page opening: tailor's cut --- */
+html.vt .page.active{animation:none}

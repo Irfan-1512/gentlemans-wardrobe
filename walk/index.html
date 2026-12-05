@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Walk Through the Wardrobe | Gentleman's Wardrobe</title>
+<meta name="description" content="Step through the door of Gentleman's Wardrobe in 3D: browse 15 suits, ask the AI stylist, read reviews and the FAQ.">
+<link rel="canonical" href="https://gentlemans-wardrobe-ai.netlify.app/walk/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Walk Through the Wardrobe | Gentleman's Wardrobe">
+<meta property="og:description" content="A 3D walk-through of Gentleman's Wardrobe with an AI stylist.">
+<meta property="og:url" content="https://gentlemans-wardrobe-ai.netlify.app/walk/">
+<meta property="og:image" content="https://gentlemans-wardrobe-ai.netlify.app/images/charcoal.webp">
+<meta name="theme-color" content="#1e130e">
+<link rel="stylesheet" href="walk.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<h1 class="sr">Gentleman's Wardrobe: 3D walk-through</h1>
+<div id="stage" aria-hidden="true"></div>
+
+<noscript><div class="overlay center"><p>The 3D walk needs JavaScript.</p><a class="btn" href="../">Go to the main site</a></div></noscript>
+<div id="loading" class="overlay center" role="status"><p>Loading the wardrobe…</p></div>
+
+<div id="intro" class="intro" hidden>
+  <button id="open-door" class="btn" type="button">Open the door</button>
+  <a class="link" href="../">Skip to the normal site</a>
+</div>
+
+<div id="fallback" class="overlay center" hidden>
+  <p id="fallback-msg"></p>
+  <a class="btn" href="../">Go to the main site</a>
+  <a class="link" href="?force=1">Try the 3D walk anyway</a>
+</div>
+
+<header id="hud" class="hud" hidden>
+  <nav id="jump" aria-label="Jump to a section"></nav>
+  <div class="hud-right"><a class="link" href="../">Main site</a><button id="sound-toggle" class="link-btn" type="button" aria-pressed="true">Sound: on</button></div>
+</header>
+
+<div id="joy" class="joy" hidden aria-hidden="true"><div id="knob" class="knob"></div></div>
+<button id="act" class="btn act" type="button" hidden></button>
+<p id="hint" class="hint" hidden></p>
+
+<section id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="panel-title"></h2><button id="panel-close" class="close" type="button" aria-label="Close panel">✕</button></div>
+    <div id="panel-body" class="sheet-body"></div>
+  </div>
+</section>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
