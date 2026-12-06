@@ -1,4 +1,4 @@
-import { BOUNDS, EYE_HEIGHT, OUTSIDE, INSIDE } from './hotspots.js';
+import { BOUNDS, OBSTACLES, EYE_HEIGHT, OUTSIDE, INSIDE } from './hotspots.js';
 import { tween } from './scene.js';
 
 // Walking: on-screen joystick (touch), WASD or arrow keys, drag anywhere on the scene to look.
@@ -65,6 +65,12 @@ export function createControls({ camera, canvas, joyEl, knobEl }) {
     const sin = Math.sin(s.yaw), cos = Math.cos(s.yaw);
     s.x += (-sin * fwd + cos * str) * SPEED * dt; s.z += (-cos * fwd - sin * str) * SPEED * dt;
     s.x = Math.max(BOUNDS.minX, Math.min(BOUNDS.maxX, s.x)); s.z = Math.max(BOUNDS.minZ, Math.min(BOUNDS.maxZ, s.z));
+    for (const o of OBSTACLES) {   // slide around furniture instead of walking through it
+      if (s.x > o.x0 && s.x < o.x1 && s.z > o.z0 && s.z < o.z1) {
+        const l = s.x - o.x0, r = o.x1 - s.x, f = s.z - o.z0, b = o.z1 - s.z, m = Math.min(l, r, f, b);
+        if (m === l) s.x = o.x0; else if (m === r) s.x = o.x1; else if (m === f) s.z = o.z0; else s.z = o.z1;
+      }
+    }
     if (len > 0.05) s.t += dt * 60;
     apply(len > 0.05);
   }
@@ -84,3 +90,4 @@ export function createControls({ camera, canvas, joyEl, knobEl }) {
     distanceTo: (h) => Math.hypot(s.x - h.x, s.z - h.z),
   };
 }
+// ROOM-CHANGE-APPLIED

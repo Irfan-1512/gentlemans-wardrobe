@@ -363,3 +363,6 @@ input[type="text"]:focus-visible {
     transition: none;
   }
 }
+
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(10,6,4,.5) 100%)}
+/* POLISH-APPLIED */

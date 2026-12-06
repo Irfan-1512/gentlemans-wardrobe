@@ -35,6 +35,7 @@ function tone(f, at, dur, vol, type, to) {
   } catch (e) {}
 }
 const sfx = { door: () => { tone(110, 0, 1.2, 0.05, 'sawtooth', 70); tone(220, 0.1, 1, 0.02, 'triangle', 150); }, cupboard: () => tone(170, 0, 0.3, 0.05, 'sine', 90), tap: () => tone(520, 0, 0.08, 0.04, 'sine', 380) };
+sfx.step = () => tone(85 + Math.random() * 20, 0, 0.09, 0.045, 'sine', 55);
 function paintSound() { const b = $('sound-toggle'); b.textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); b.setAttribute('aria-pressed', String(soundOn)); }
 $('sound-toggle').addEventListener('click', () => { soundOn = !soundOn; try { localStorage.setItem('gw_walk_sound', soundOn ? 'on' : 'off'); } catch (e) {} paintSound(); sfx.tap(); });
 paintSound();
@@ -233,10 +234,13 @@ async function start() {
 
   // ---------- loop ----------
   let last = performance.now();
+  let lastStepT = 0;
   function frame(now) {
     if (contextLost) return;
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
     stepTweens(dt); controls.update(dt);
+    if (controls.state.t < lastStepT) lastStepT = controls.state.t;
+    if (inside && !controls.state.locked && controls.state.t - lastStepT >= 14) { lastStepT = controls.state.t; sfx.step(); }
     if (inside && !controls.state.locked) {
       nearby = null; let best = OPEN_RADIUS;
       HOTSPOTS.forEach((h) => { const d = controls.distanceTo(h); if (d < best) { best = d; nearby = h; } });
@@ -249,3 +253,4 @@ async function start() {
   document.addEventListener('visibilitychange', () => setLoop(!document.hidden));
   window.addEventListener('resize', () => { if (!contextLost) world.resize(); });
 }
+// POLISH-APPLIED
