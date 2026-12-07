@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gentlemans-wardrobe-ai.netlify.app/sitemap.xml

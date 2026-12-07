@@ -366,3 +366,18 @@ input[type="text"]:focus-visible {
 
 #stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(10,6,4,.5) 100%)}
 /* POLISH-APPLIED */
+
+/* FINAL-FIXES-APPLIED */
+/* menu: lets the chips scroll, and shows a visible arrow while more are hidden */
+#jump{flex:1;min-width:0;padding-right:0;-webkit-mask-image:none;mask-image:none;scroll-snap-type:x proximity}
+#jump .chip{scroll-snap-align:start}
+#jump::after{content:"\203A";position:sticky;right:0;flex:none;align-self:stretch;display:flex;align-items:center;justify-content:flex-end;width:44px;padding-right:8px;font-size:28px;line-height:1;color:var(--cream);pointer-events:none;background:linear-gradient(90deg,rgba(30,19,14,0),rgba(30,19,14,.96) 65%)}
+#jump.at-end::after{display:none}
+/* hint sits below the menu, never over it */
+.hint{top:calc(88px + env(safe-area-inset-top))}
+/* phones: the Open button moves to the right so it never covers the joystick */
+@media (max-width:560px){
+  .act{left:auto;right:calc(16px + env(safe-area-inset-right));transform:none;bottom:calc(63px + env(safe-area-inset-bottom));min-width:0;max-width:calc(100vw - 190px);padding:12px 18px;line-height:1.2;text-align:center}
+  .hint{max-width:calc(100vw - 24px)}
+  .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+}

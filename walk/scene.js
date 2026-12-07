@@ -115,6 +115,9 @@ export function createWorld(host, outfits, opts = {}) {
   const fm = wallM(1.2, 1.3);
   box(front, 3.2, H, 0.2, -2.4, H / 2, 0, fm); box(front, 3.2, H, 0.2, 2.4, H / 2, 0, fm); box(front, 1.6, H - 2.4, 0.2, 0, 2.4 + (H - 2.4) / 2, 0, fm);
   box(front, 0.12, 2.4, 0.24, -0.86, 1.2, 0, woodDark); box(front, 0.12, 2.4, 0.24, 0.86, 1.2, 0, woodDark); box(front, 1.84, 0.12, 0.24, 0, 2.46, 0, woodDark);
+  // FINAL-FIXES-FACADE: the entrance wall continues up and sideways, so tall portrait screens never show an empty dark band above the door
+  box(front, 24, 6, 0.2, 0, H + 3, 0, wallM(9, 2.4));
+  box(front, 8, H, 0.2, -8, H / 2, 0, wallM(3, 1.3)); box(front, 8, H, 0.2, 8, H / 2, 0, wallM(3, 1.3));
   const sign = textPlane("GENTLEMAN'S\nWARDROBE", 2.6, 0.95, { size: 70, color: '#e6c98a' }); sign.position.set(0, 3.0, 0.12); front.add(sign);
   function leaf(px, dir) {
     const pivot = new THREE.Group(); pivot.position.set(px, 1.2, 0); front.add(pivot);

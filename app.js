@@ -21,7 +21,7 @@ var TAGLINES=[
   "A gentleman never underdresses."
 ];
 
-var OUTFITS=[],filters={occasion:'all',color:'all'},selectedStars=0,lastFocus=null;
+var OUTFITS=[],filters={occasion:'all',color:'all'},selectedStars=0,lastFocus=null,lastY=0;
 var reviews=gd('gw_reviews',[]);
 var OCCASIONS=['all','interview','office','wedding','date','party'];
 var COLORS=['all','black','charcoal','gray','navy','blue','olive','green','burgundy','brown','cream','tan'];
@@ -51,26 +51,28 @@ function chipRow(id,list,key){
   }).join('');
 }
 function renderChips(){chipRow('chips-occasion',OCCASIONS,'occasion');chipRow('chips-color',COLORS,'color');}
-function renderSuits(){
-  var list=OUTFITS.filter(function(o){
+function filteredSuits(){
+  return OUTFITS.filter(function(o){
     return (filters.occasion==='all'||o.occasions.indexOf(filters.occasion)>-1)&&(filters.color==='all'||o.colors.indexOf(filters.color)>-1);
   });
+}
+function renderSuits(){
+  var list=filteredSuits();
+  if(window.renderBook)renderBook(list);
   $('suits-msg').textContent=list.length?'':'No suits match those filters. Try another colour or occasion.';
   $('suits-grid').innerHTML=list.map(function(o){
     return '<button type="button" class="outfit reveal" data-id="'+esc(o.id)+'"><span class="badge">'+esc(o.badge)+'</span><img src="'+esc(o.image)+'" alt="'+esc(o.alt)+'" width="900" height="900" loading="lazy"><div><h3>'+esc(o.name)+'</h3><small>'+esc(o.desc)+'</small></div></button>';
   }).join('');
 }
 document.addEventListener('click',function(e){
-  var chip=e.target.closest&&e.target.closest('.chip');
-  if(chip){filters[chip.dataset.key]=chip.dataset.val;renderChips();renderSuits();return;}
-  var card=e.target.closest&&e.target.closest('.outfit');
+  var chip=e.target.closest&&e.target.closest('.chip[data-key]');  if(chip){filters[chip.dataset.key]=chip.dataset.val;renderChips();renderSuits();return;}
+  var card=e.target.closest&&e.target.closest('.outfit,.bk-open');
   if(card)openSuit(card.dataset.id);
 });
 function findOutfit(id){return OUTFITS.filter(function(o){return o.id===id;})[0];}
 function openSuit(id){
   var o=findOutfit(id);if(!o)return;
-  lastFocus=document.activeElement;
-  $('m-img').src=o.image;$('m-img').alt=o.alt;
+  lastFocus=document.activeElement;lastY=window.scrollY;  $('m-img').src=o.image;$('m-img').alt=o.alt;
   $('m-name').textContent=o.name;$('m-desc').textContent=o.desc;$('m-quote').textContent='"'+o.quote+'"';
   $('m-details').innerHTML=o.details.map(function(d){
     return '<div class="detail"><span>'+esc(d.type)+'</span><span>'+esc(d.val)+'. '+esc(d.tip)+'</span></div>';
@@ -79,7 +81,8 @@ function openSuit(id){
 }
 function closeSuit(){
   $('suit-modal').classList.remove('open');document.body.style.overflow='';
-  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+    if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});
+  window.scrollTo(0,lastY);
 }
 $('m-close').addEventListener('click',closeSuit);
 $('suit-modal').addEventListener('click',function(e){if(e.target===this)closeSuit();});

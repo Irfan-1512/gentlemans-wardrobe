@@ -10,11 +10,18 @@
 <meta property="og:title" content="Gentleman's Wardrobe — Dress Like You Mean It">
 <meta property="og:description" content="Tell the AI stylist your occasion and budget. Get a complete suit outfit.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://gentlemanswardrobe.com">
+<meta property="og:url" content="https://gentlemans-wardrobe-ai.netlify.app/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Gentleman's Wardrobe">
 <meta name="twitter:description" content="Tell the AI stylist your occasion and budget. Get a complete suit outfit.">
 <meta name="google-site-verification" content="vlWe5ZQnM7qgXAullsJrO5VU6yB6UQDz7Q90mHoFVMY" />
+<!-- final-fixes -->
+<link rel="canonical" href="https://gentlemans-wardrobe-ai.netlify.app/">
+<meta property="og:image" content="https://gentlemans-wardrobe-ai.netlify.app/images/navy.webp">
+<meta property="og:image:alt" content="Navy suit outfit board with shirt, tie, shoes, belt and watch">
+<meta property="og:site_name" content="Gentleman's Wardrobe">
+<meta name="twitter:image" content="https://gentlemans-wardrobe-ai.netlify.app/images/navy.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://gentlemans-wardrobe-ai.netlify.app/#website","name":"Gentleman's Wardrobe","url":"https://gentlemans-wardrobe-ai.netlify.app/","description":"An AI stylist picks the right suit for your occasion and budget, with a 3D wardrobe walk-through."},{"@type":"WebApplication","name":"Gentleman's Wardrobe AI Stylist","url":"https://gentlemans-wardrobe-ai.netlify.app/","applicationCategory":"LifestyleApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
 <title>Gentleman's Wardrobe — Dress Like You Mean It</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎩</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +36,7 @@
     <button class="nav-link" data-page="styler" onclick="showPage('styler')">Ask the stylist</button>
     <button class="nav-link" data-page="suits" onclick="showPage('suits')">Suits</button>
     <button class="nav-link" data-page="reviews" onclick="showPage('reviews')">Reviews</button>
+    <a class="nav-link" href="walk/">3D walk</a>
   </div>
   <button class="hamburger" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu()">☰</button>
 </nav>
@@ -37,6 +45,7 @@
   <button class="nav-link" onclick="showPage('styler')">Ask the stylist</button>
   <button class="nav-link" onclick="showPage('suits')">Suits</button>
   <button class="nav-link" onclick="showPage('reviews')">Reviews</button>
+  <a class="nav-link" href="walk/">3D walk</a>
 </div>
 
 <main>
@@ -50,6 +59,7 @@
       <div class="actions">
         <button class="btn" onclick="showPage('styler')">Ask the stylist</button>
         <button class="btn btn-ghost" onclick="showPage('suits')">Explore suits</button>
+        <a class="btn btn-ghost" href="walk/">Walk through the wardrobe</a>
       </div>
     </div>
     <img class="hero-img" src="images/navy.webp" alt="Navy suit outfit board with shirt, tie, shoes, belt and watch" width="900" height="900">
@@ -116,6 +126,26 @@
     <p class="tag">Suits guide</p>
     <h2 class="title">Dress like <em>a power gentleman</em></h2>
     <p class="sub">Tap a suit for the full guide: shirt, tie, pocket square, shoes, belt and watch.</p>
+        <div class="chips" role="group" aria-label="Choose a view">
+      <button type="button" class="chip" id="bk-tab-book" aria-pressed="true" aria-describedby="bk-note">Lookbook</button>
+      <button type="button" class="chip" id="bk-tab-grid" aria-pressed="false">Grid</button>
+    </div>
+    <p class="msg" id="bk-note" hidden></p>
+    <section class="bk" id="bk" aria-label="Suit lookbook" hidden>
+      <div class="bk-stage" id="bk-stage" tabindex="0" role="group" aria-roledescription="lookbook" aria-label="Suit lookbook. Use the left and right arrow keys to turn pages.">
+        <div class="bk-face bk-base" id="bk-base" aria-hidden="true"></div>
+        <button type="button" class="bk-edge bk-edge-prev" id="bk-eprev" tabindex="-1" aria-hidden="true"></button>
+        <button type="button" class="bk-edge bk-edge-next" id="bk-enext" tabindex="-1" aria-hidden="true"></button>
+      </div>
+      <p class="bk-sr" id="bk-status" role="status"></p>
+      <div class="bk-nav">
+        <button type="button" class="btn btn-ghost" id="bk-prev" aria-describedby="bk-hint">Previous</button>
+        <span class="bk-count" id="bk-count">1 / 1</span>
+        <button type="button" class="btn btn-ghost" id="bk-next" aria-describedby="bk-hint">Next</button>
+      </div>
+      <p class="msg bk-hint" id="bk-hint"></p>
+      <div class="actions"><button type="button" class="btn" onclick="showPage('styler')">Ask the stylist</button></div>
+    </section>
     <div class="chips" id="chips-occasion" role="group" aria-label="Filter by occasion"></div>
     <div class="chips" id="chips-color" role="group" aria-label="Filter by colour"></div>
     <div class="grid" id="suits-grid"></div>
@@ -160,7 +190,7 @@
   <div class="legal">
     <div class="tag">Legal</div>
     <div class="legal-title">Terms of Use</div>
-    <div class="legal-date">Last updated: November 2026</div>
+    <div class="legal-date">Last updated: December 2026</div>
 
     <div class="legal-highlight">
       By using Gentleman's Wardrobe, you agree to these terms. Please read them carefully. If you do not agree, please do not use this website.
@@ -201,8 +231,8 @@
     <h2>6. AI Stylist</h2>
     <p>When you use the Ask the Stylist feature:</p>
     <ul>
-      <li>Only the occasion, budget and colour you choose are sent to an AI service to pick an outfit</li>
-      <li>We do not ask for photos, names or any personal details</li>
+      <li>The text you type (up to 300 characters, for example your occasion and budget) is sent through our Netlify server function to an AI service (Groq) to pick an outfit</li>
+      <li>Please do not type names, contact details or other personal information. We do not ask for photos</li>
       <li>AI suggestions can be imperfect, so treat them as guidance and not professional advice</li>
     </ul>
 
@@ -214,6 +244,8 @@
     <ul>
       <li>Google Fonts — for typography</li>
       <li>Groq — for AI outfit recommendations in the Ask the Stylist feature</li>
+      <li>Netlify — hosts the website and runs the server function that talks to the AI service</li>
+      <li>jsDelivr — delivers the three.js library used by the 3D walk-through</li>
       <li>These services have their own terms and privacy policies</li>
     </ul>
 
@@ -225,7 +257,7 @@
 
     <div class="legal-contact">
       <strong>Questions about these Terms?</strong><br>
-      If you have any questions about our Terms of Use, please reach out to us through the website. We're happy to help.
+      If you have any questions about our Terms of Use, please message us on Instagram at <a href="https://www.instagram.com/gentlemans.wardrobe.official" target="_blank" rel="noopener">@gentlemans.wardrobe.official</a>. We're happy to help.
     </div>
   </div>
 </div>
@@ -236,7 +268,7 @@
   <div class="legal">
     <div class="tag">Legal</div>
     <div class="legal-title">Privacy Policy</div>
-    <div class="legal-date">Last updated: November 2026</div>
+    <div class="legal-date">Last updated: December 2026</div>
 
     <div class="legal-highlight">
       Your privacy is important to us. This policy explains what data we collect, how we use it, and your rights. Gentleman's Wardrobe is designed to collect as little data as possible.
@@ -251,15 +283,17 @@
       <li><strong style="color:var(--text);">Reviews you submit</strong> — your name (optional) and review text, stored locally in your browser</li>
       <li><strong style="color:var(--text);">Usage stats</strong> — number of visits and outfits generated, stored locally in your browser only</li>
       <li><strong style="color:var(--text);">Your preferences</strong> — taglines and settings saved locally in your browser</li>
+      <li><strong style="color:var(--text);">Saved looks</strong> — up to 12 looks you save in the 3D walk, stored locally in your browser only</li>
     </ul>
     <p>We do <strong style="color:var(--gold);">NOT</strong> collect your name, email, phone number, location or any personal identifying information.</p>
 
     <h2>3. AI Stylist Requests</h2>
     <p>When you use the Ask the Stylist feature:</p>
     <ul>
-      <li>Only the occasion, budget band and colour you choose are sent to our server and then to an AI service</li>
-      <li>No photos, names, emails or other personal details are requested or sent</li>
-      <li>We do not store these requests on a server of our own</li>
+      <li>The text you type into the stylist bar (3 to 300 characters) is sent to our Netlify server function and then to an AI service (Groq). For follow-ups and swaps, the look being changed is sent too</li>
+      <li>Please do not type names, contact details or other personal information. No photos are requested or sent</li>
+      <li>We have no database. To save AI calls, the server function keeps recent answers in temporary memory for about 10 minutes. To prevent abuse it counts requests per IP address for about a minute. Both disappear when the function restarts</li>
+      <li>Our hosting provider (Netlify) may keep standard server logs, such as IP addresses</li>
     </ul>
 
     <h2>4. Local Storage</h2>
@@ -278,7 +312,9 @@
     <p>We use the following third party services:</p>
     <ul>
       <li><strong style="color:var(--text);">Google Fonts</strong> — loads fonts for our website. Google may collect limited data. See Google's privacy policy for details.</li>
-      <li><strong style="color:var(--text);">Groq</strong> — an AI service that picks an outfit for the Ask the Stylist feature. Only the occasion, budget band and colour you choose are sent. No personal data is shared.</li>
+      <li><strong style="color:var(--text);">Groq</strong> — an AI service that picks an outfit for the Ask the Stylist feature. Only the text you type into the stylist bar (and the look being changed, for follow-ups) is sent. We do not ask for personal data.</li>
+      <li><strong style="color:var(--text);">Netlify</strong> — hosts the website and runs the server function that talks to Groq. See Netlify's privacy policy for details.</li>
+      <li><strong style="color:var(--text);">jsDelivr</strong> — a public CDN that delivers the three.js library for the 3D walk. It may see your IP address when your browser loads the library.</li>
     </ul>
 
     <h2>7. No Advertising</h2>
@@ -302,11 +338,11 @@
     <p>We may update this Privacy Policy as our website evolves. We will update the "Last updated" date at the top when changes are made. Continued use of the website after changes means you accept the updated policy.</p>
 
     <h2>12. Contact Us</h2>
-    <p>If you have any questions, concerns or requests regarding your privacy, please contact us through the website. We take privacy seriously and will respond as soon as possible.</p>
+    <p>If you have any questions, concerns or requests regarding your privacy, please message us on Instagram at <a href="https://www.instagram.com/gentlemans.wardrobe.official" target="_blank" rel="noopener">@gentlemans.wardrobe.official</a>. We take privacy seriously and will respond as soon as possible.</p>
 
     <div class="legal-contact">
       <strong>The Simple Version:</strong><br>
-      We don't collect your personal data. Your stylist choices are only used to get a recommendation. Reviews are stored in your browser only. No ads. No tracking. No selling your data. Ever. 🎩
+      We don't collect your personal data. What you type into the stylist is only used to get a recommendation. Reviews are stored in your browser only. No ads. No tracking. No selling your data. Ever. 🎩
     </div>
   </div>
 </div>
@@ -341,6 +377,7 @@
     <a class="footer-link" onclick="showPage('styler')" tabindex="0" role="link">Ask the stylist</a>
     <a class="footer-link" onclick="showPage('suits')" tabindex="0" role="link">Suits</a>
     <a class="footer-link" onclick="showPage('reviews')" tabindex="0" role="link">Reviews</a>
+    <a class="footer-link" href="walk/">3D walk</a>
     <a class="footer-link" onclick="showPage('terms')" tabindex="0" role="link">Terms of use</a>
     <a class="footer-link" onclick="showPage('privacy')" tabindex="0" role="link">Privacy policy</a>
     <button type="button" class="footer-link" id="sound-toggle" aria-pressed="true">Sound: on</button>
@@ -350,6 +387,7 @@
 </footer>
 <div class="toast" id="toast" role="status"></div>
 <script src="app.js"></script>
+<script src="lookbook.js"></script>
 <script src="stylist-ui.js"></script>
 <script src="transition.js"></script>
 <script src="sound.js"></script>

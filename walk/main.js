@@ -209,6 +209,13 @@ async function start() {
     b.addEventListener('click', () => { sfx.tap(); visit(h, b); }); $('jump').append(b);
   });
   act.addEventListener('click', () => { if (nearby) { sfx.tap(); visit(nearby, act); } });
+  // FINAL-FIXES-JUMP: hide the "more" arrow once the menu is scrolled to its end
+  const jumpEl = $('jump');
+  const syncJump = () => jumpEl.classList.toggle('at-end', jumpEl.scrollWidth <= jumpEl.clientWidth + 2 || jumpEl.scrollLeft + jumpEl.clientWidth >= jumpEl.scrollWidth - 4);
+  jumpEl.addEventListener('scroll', syncJump, { passive: true });
+  window.addEventListener('resize', syncJump);
+  if (window.ResizeObserver) new ResizeObserver(syncJump).observe(jumpEl);
+  syncJump();
 
   // ---------- intro: open the door ----------
   $('loading').hidden = true; $('intro').hidden = false;
